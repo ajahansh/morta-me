@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, watch, reactive, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, reactive, onMounted } from 'vue'
 import { Engines } from './logic/engines'
 import { BE_RULES, registrationDuty, ruleOn, purchaseDeedCosts, mortgageDeedCosts } from './logic/belgium'
 import { instalment, repaymentTable, breakEven } from './logic/mortgage'
@@ -11,20 +11,12 @@ import '@fontsource/inter/800.css'
 import '@fontsource/playfair-display/700.css'
 import '@fontsource/playfair-display/900.css'
 import { 
-  Wallet, Calendar, Info, Scale, Landmark, 
-  BarChart3, Target, TrendingUp, Heart,
-  ChevronUp, Zap, Coffee, Globe, QrCode, Smartphone // Added ChevronUp, Smartphone
+  Wallet, Calendar, Info, Scale, Landmark,
+  BarChart3, Target, TrendingUp, Heart
 } from 'lucide-vue-next'
 
-const showDonationOptions = ref(false)
-const donationRef = ref(null) // For click-outside logic
-const handleClickOutside = (event) => {
-  if (donationRef.value && !donationRef.value.contains(event.target)) {
-    showDonationOptions.value = false
-  }
-}
-onMounted(() => document.addEventListener('click', handleClickOutside))
-onUnmounted(() => document.removeEventListener('click', handleClickOutside))
+const SUPPORT_URL = 'https://buy.stripe.com/14A5kwf7894wdmu8uFfYY00'
+const REPORT_URL = 'https://github.com/ajahansh/morta-me/issues/new'
 
 // --- LOGIC & STATE ---
 const selectedCountry = ref('BE')
@@ -403,8 +395,21 @@ watch(
             </div>
           </div>
           
+          <section class="glass-panel-flat p-8 md:p-12 flex flex-col sm:flex-row items-center gap-8" aria-labelledby="support-title">
+            <div class="flex-1 space-y-2">
+              <h3 id="support-title" class="fancy-title">Did this help you?</h3>
+              <p class="text-sm leading-relaxed text-slate-600">
+                Amir runs this site as a personal project. No bank or broker pays for it. Your support pays for hosting and for keeping the rates up to date.
+              </p>
+            </div>
+            <div class="text-center">
+              <a :href="SUPPORT_URL" target="_blank" rel="noopener" class="support-btn"><Heart :size="18"/> Support morta.me</a>
+              <p class="hint mt-2">One-time, any amount. Card or Bancontact, via Stripe.</p>
+            </div>
+          </section>
+
           <footer class="glossary-panel">
-            <div class="grid lg:grid-cols-3 gap-12 pb-0 -mt-4">
+            <div class="grid lg:grid-cols-3 gap-12">
               <div class="space-y-4">
                 <h4 class="glossary-header"><Info :size="16"/> Open Source</h4>
                 <p class="glossary-text">
@@ -428,70 +433,10 @@ watch(
                 <p class="glossary-text italic opacity-80">
                   This simulator is for educational purposes only. Always consult a financial advisor before making any decisions.
                 </p>
+                <p class="glossary-text">Does a number look wrong? <a :href="REPORT_URL" target="_blank" rel="noopener" class="underline">Tell us on GitHub</a>. Please leave out personal details.</p>
               </div>
             </div>
 
-            <div class="flex flex-col items-center relative -mt-5 z-20 pointer-events-none" ref="donationRef">
-              <transition name="pop">
-                <div v-if="showDonationOptions" 
-                    class="absolute bottom-full mb-6 w-full max-w-xl bg-white border border-slate-200/60 rounded-[2.5rem] p-6 shadow-dropdown pointer-events-auto z-50">
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div class="p-5 space-y-4 bg-slate-50/80 rounded-3xl border border-slate-100">
-                      <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest px-1">Instant Pay</p>
-                      <div class="space-y-3">
-                        <a href="https://revolut.me/ajahansh" target="_blank" class="method-card group">
-                          <Smartphone :size="16" class="text-blue-600" />
-                          <span>Apple / Google Pay</span>
-                        </a>
-                        <a href="https://buymeacoffee.com/ajahansh" target="_blank" class="method-card group">
-                          <Coffee :size="16" class="text-amber-500" />
-                          <span>Buy me a coffee</span>
-                        </a>
-                      </div>
-                    </div>
-
-                    <div class="p-5 space-y-4 bg-slate-50/80 rounded-3xl border border-slate-100">
-                      <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest px-1">Local & Bank</p>
-                      <div class="space-y-3">
-                        <a href="https://wise.com/pay/me/amirj218" target="_blank" class="method-card group">
-                          <Globe :size="16" class="text-emerald-600" />
-                          <span>Wise (Direct)</span>
-                        </a>
-                        <div class="flex gap-3">
-                          <a href="https://pay.bancontact.com/p2p/4fc99ff7-8072-45dc-986b-451a1d1c899a" target="_blank" class="method-card-sm hover:!border-red-200">€6</a>
-                          <a href="https://pay.bancontact.com/p2p/9022067f-49f8-40d5-849a-f70eca99618b" target="_blank" class="method-card-sm hover:!border-red-200">€12 Payconiq</a>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="mt-5 pt-4 text-center border-t border-slate-100">
-                    <a href="https://paypal.me/ajahansh" target="_blank" class="paypal-link">
-                      Alternative: <span class="font-bold">PayPal</span>
-                    </a>
-                  </div>
-                </div>
-              </transition>
-
-              <button @click.stop="showDonationOptions = !showDonationOptions" 
-                      class="support-trigger-btn group relative z-30 pointer-events-auto"
-                      :class="{ 'is-active': showDonationOptions }">
-                
-                <div class="flex items-center gap-3">
-                  <Heart :size="18" 
-                        :class="showDonationOptions ? 'fill-rose-500 text-rose-500' : 'text-slate-400 group-hover:text-rose-500'" 
-                        class="transition-all duration-300" />
-                  <span class="text-[11px] font-black uppercase tracking-[0.2em]">Support the Project</span>
-                  <ChevronUp :size="16" 
-                            :class="{'rotate-180': showDonationOptions}" 
-                            class="transition-transform duration-500 text-slate-300" />
-                </div>
-                
-                <p class="text-[9px] font-bold text-slate-400 mt-1.5 transition-colors group-hover:text-indigo-500">
-                  Made with <span class="text-rose-500 text-[11px]">♥</span> for the community
-                </p>
-              </button>
-            </div>
           </footer>
         </main>
       </div>
@@ -565,17 +510,8 @@ watch(
 .icon-circle-slate { @apply w-14 h-14 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400; }
 .range-slider { @apply appearance-none w-full h-2 bg-slate-100 rounded-full outline-none; }
 .range-slider::-webkit-slider-thumb { @apply appearance-none w-7 h-7 bg-indigo-600 rounded-full border-4 border-white shadow-xl cursor-pointer hover:scale-110 transition-transform; }
-.glossary-panel { @apply pt-10 pb-4 px-10 md:pt-14 md:pb-8 md:px-14 rounded-[3.5rem] bg-white border border-slate-100 mt-2 shadow-sm; }
+.glossary-panel { @apply p-10 md:p-14 rounded-[3.5rem] bg-white border border-slate-100 mt-2 shadow-sm; }
 .glossary-text { @apply text-slate-500 text-[12px] leading-relaxed font-medium; }
 .glossary-header { @apply text-[10px] font-black mb-5 uppercase text-slate-400 tracking-[0.3em] flex items-center gap-2; }
-.shadow-dropdown { box-shadow: 0 -20px 50px -12px rgba(0, 0, 0, 0.1), 0 0 1px 1px rgba(0, 0, 0, 0.03); }
-.method-card { @apply flex items-center gap-3 p-4 bg-white border border-slate-200 rounded-2xl text-[11px] font-bold text-slate-700 transition-all duration-200 shadow-[0_2px_4px_rgba(0,0,0,0.02)] hover:border-indigo-400 hover:shadow-xl hover:shadow-indigo-100/50 hover:-translate-y-0.5; }
-.method-card span {@apply flex-grow; }
-.method-card-sm { @apply flex-1 flex items-center justify-center p-4 bg-white border border-slate-200 rounded-2xl text-[10px] font-extrabold text-slate-700 transition-all duration-200 shadow-[0_2px_4px_rgba(0,0,0,0.02)] hover:shadow-xl hover:-translate-y-0.5; }
-.paypal-link { @apply text-[11px] text-slate-500 px-4 py-1.5 rounded-full border border-slate-200 bg-slate-50 transition-all hover:bg-white hover:border-blue-400 hover:text-blue-600; }
-.support-trigger-btn { @apply flex flex-col items-center px-12 py-5 rounded-[2rem] transition-all duration-500 hover:bg-white hover:shadow-2xl hover:shadow-slate-200/50 hover:-translate-y-1; }
-.support-trigger-btn.is-active { @apply bg-slate-900 text-white shadow-2xl shadow-slate-900/20; }
-.pop-leave-active { transition: all 0.2s ease-in; }
-.pop-enter-active { transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
-.pop-enter-from, .pop-leave-to { opacity: 0; transform: translateY(40px) scale(0.92); }
+.support-btn { @apply inline-flex items-center gap-3 px-8 py-4 rounded-2xl bg-indigo-600 text-white text-sm font-bold shadow-lg transition-colors hover:bg-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-600; }
 </style>
