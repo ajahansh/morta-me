@@ -70,11 +70,9 @@ Run it by hand with `npm run check -- --dry-run`, which saves nothing.
 
 The site is only static files (`wrangler.jsonc`), so it needs no server.
 
-1. In Cloudflare, create an API token with the "Edit Cloudflare Workers" template.
-2. In this repository's settings, under Secrets and variables > Actions, add the secret `CLOUDFLARE_API_TOKEN` and the variable `CLOUDFLARE_ACCOUNT_ID`. The next deploy also publishes to a `workers.dev` address.
-3. Add `morta.me` to Cloudflare and move the nameservers. Copy the existing DNS records first. Email forwarding from the current registrar stops with its nameservers, so set up Cloudflare Email Routing before the move.
-4. Add `morta.me` as a custom domain of the `morta-me` Worker, and a redirect rule from `www.morta.me` to `morta.me`.
-5. When the site works there, set the variable `OLD_SERVER` to `off`, then remove the self-hosted runner and the server.
+- The `morta-me` Worker is connected to this repository. Every push to `main` runs `npm run build` and `npx wrangler deploy` at Cloudflare, also when the weekly check saves new data. The build log is in the Cloudflare dashboard, under Workers & Pages.
+- `morta.me` is a custom domain of that Worker. A redirect rule sends `www.morta.me` to `morta.me`.
+- DNS, HTTPS and DNSSEC are managed in Cloudflare. The domain is registered at Namecheap, which holds only the nameservers and the DS record. Remove the DS record there, and wait an hour, before you ever move the nameservers again.
 
 ## 🤝 Contributing
 
