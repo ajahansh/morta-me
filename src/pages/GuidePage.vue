@@ -56,7 +56,7 @@ const t = guideTexts[lang]
               <template v-for="([name, url], i) in guides[id].sources" :key="url"><template v-if="i">, </template><a :href="url" target="_blank" rel="noopener" class="underline hover:text-indigo-600">{{ name }}</a></template>.
               {{ t.checked }} {{ formatDay(BE_RULES.checkedOn) }}.</p>
             <p>{{ t.notAdvice }}</p>
-            <p>{{ texts[lang].wrong }} <a href="https://github.com/ajahansh/morta-me/issues/new" target="_blank" rel="noopener" class="underline hover:text-indigo-600">{{ texts[lang].tell }}</a></p>
+            <p>{{ texts[lang].wrong }} <a :href="pageFor('contact', lang).path" class="underline hover:text-indigo-600">{{ texts[lang].tell }}</a></p>
           </footer>
         </article>
 

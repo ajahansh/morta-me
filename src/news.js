@@ -34,7 +34,7 @@ export const texts = {
         review: 'The text changed. We are reviewing it.',
         unofficial: 'Not an official source',
         wrong: 'Does something look wrong?',
-        tell: 'Tell us on GitHub',
+        tell: 'Tell us',
     },
     nl: {
         calculator: 'Rekenmodule',
@@ -50,7 +50,7 @@ export const texts = {
         review: 'De tekst is gewijzigd. We kijken dit na.',
         unofficial: 'Geen officiële bron',
         wrong: 'Klopt er iets niet?',
-        tell: 'Meld het op GitHub',
+        tell: 'Meld het ons',
     },
     fr: {
         calculator: 'Calculateur',
@@ -66,6 +66,6 @@ export const texts = {
         review: 'Le texte a changé. Nous le vérifions.',
         unofficial: 'Source non officielle',
         wrong: 'Une erreur ?',
-        tell: 'Signalez-la sur GitHub',
+        tell: 'Signalez-la',
     },
 }

@@ -42,7 +42,7 @@ export const pages = [
         path: '/be/nl/',
         view: 'calculator',
         title: 'Hypotheek berekenen in België: maandlast en kosten | MortaMe',
-        description: 'Bereken je maandlast, registratierechten, notariskosten en de prijs waarvoor je zonder verlies verkoopt. Voor Vlaanderen, Brussel en Wallonië. Onafhankelijk van banken.',
+        description: 'Bereken je maandlast, registratierechten, notariskosten en verkoopprijs zonder verlies in Vlaanderen, Brussel en Wallonië. Onafhankelijk van banken.',
     },
     {
         id: 'calculator',
@@ -50,7 +50,7 @@ export const pages = [
         path: '/be/fr/',
         view: 'calculator',
         title: 'Simulation de crédit hypothécaire en Belgique | MortaMe',
-        description: 'Calculez votre mensualité, les droits d’enregistrement, les frais de notaire et le prix de revente sans perte. Bruxelles, Wallonie et Flandre. Indépendant des banques.',
+        description: 'Calculez mensualité, droits d’enregistrement, frais de notaire et prix de revente sans perte à Bruxelles, en Wallonie et en Flandre. Indépendant des banques.',
     },
     {
         id: 'duties',
@@ -89,7 +89,7 @@ export const pages = [
         lang: 'nl',
         path: '/be/nl/aankoopkosten/',
         view: 'guide',
-        title: 'Kosten bij de aankoop van een woning: notaris en belastingen | MortaMe',
+        title: 'Kosten bij aankoop van een woning in België | MortaMe',
         description: 'Registratierechten, aankoopakte, kredietakte en dossierkosten, met een uitgewerkt voorbeeld voor Vlaanderen, Brussel en Wallonië.',
     },
     {
@@ -123,6 +123,30 @@ export const pages = [
         view: 'guide',
         title: 'Revendre son logement rapidement : à quel prix ? | MortaMe',
         description: 'À quel prix revendre après 1, 2, 5 ou 10 ans ? Frais d’achat, intérêts et indemnité de remploi, année par année.',
+    },
+    {
+        id: 'contact',
+        lang: 'en',
+        path: '/be/en/contact/',
+        view: 'contact',
+        title: 'Contact | MortaMe',
+        description: 'Report a wrong number, ask a question or share an idea about the Belgian mortgage calculator on morta.me.',
+    },
+    {
+        id: 'contact',
+        lang: 'nl',
+        path: '/be/nl/contact/',
+        view: 'contact',
+        title: 'Contact: vraag of fout melden | MortaMe',
+        description: 'Meld een fout cijfer, stel een vraag of deel een idee over de Belgische hypotheeksimulator op morta.me.',
+    },
+    {
+        id: 'contact',
+        lang: 'fr',
+        path: '/be/fr/contact/',
+        view: 'contact',
+        title: 'Contact : question ou erreur | MortaMe',
+        description: 'Signalez un chiffre incorrect, posez une question ou partagez une idée sur le simulateur de crédit hypothécaire morta.me.',
     },
 ]
 
