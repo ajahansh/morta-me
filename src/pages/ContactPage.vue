@@ -5,18 +5,19 @@ import { FIELDS, contactTexts } from '../contact'
 
 const props = defineProps({ page: { type: Object, required: true } })
 const t = contactTexts[props.page.lang]
-const state = ref('ready') // ready, sending or sent
+const state = ref('loading') // loading, ready, sending or sent
 const error = ref('')
 const cameFrom = ref('')
 const status = ref(null)
 
 onMounted(() => {
+  state.value = 'ready' // Before this, the browser would send the form by itself and show the raw answer.
   // Only the address of a page on this site, never of another site.
   if (document.referrer.startsWith(`${location.origin}/`)) cameFrom.value = new URL(document.referrer).pathname
 })
 
 async function send(event) {
-  if (state.value === 'sending') return
+  if (state.value !== 'ready') return
   const body = new FormData(event.target)
   state.value = 'sending'
   error.value = ''
@@ -74,7 +75,7 @@ async function send(event) {
             <input type="hidden" name="page" :value="cameFrom">
             <p v-if="error" role="alert" class="font-semibold text-rose-600">{{ error }}</p>
             <div class="flex flex-col sm:flex-row sm:items-center gap-5">
-              <button type="submit" :disabled="state === 'sending'" class="shrink-0 px-8 py-4 rounded-2xl bg-indigo-600 text-white font-bold shadow-lg transition-colors hover:bg-indigo-700 disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-600">{{ state === 'sending' ? t.sending : t.send }}</button>
+              <button type="submit" :disabled="state !== 'ready'" class="shrink-0 px-8 py-4 rounded-2xl bg-indigo-600 text-white font-bold shadow-lg transition-colors hover:bg-indigo-700 disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-600">{{ state === 'sending' ? t.sending : t.send }}</button>
               <p class="text-sm text-slate-500">{{ t.privacy }}</p>
             </div>
           </form>
