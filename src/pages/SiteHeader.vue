@@ -14,7 +14,6 @@ const calculator = computed(() => pageFor('calculator', props.page.lang))
     </a>
     <nav class="flex items-center gap-4 text-sm font-semibold text-slate-600">
       <a :href="calculator.path" class="hover:text-indigo-600">{{ texts[page.lang].calculator }}</a>
-      <a :href="pageFor('contact', page.lang).path" class="hover:text-indigo-600">Contact</a>
       <a v-for="p in translations(page)" :key="p.path" :href="p.path" :lang="p.lang" :hreflang="p.lang"
         :aria-current="p.lang === page.lang ? 'page' : undefined"
         :class="p.lang === page.lang ? 'text-indigo-600' : 'hover:text-indigo-600'">{{ p.lang.toUpperCase() }}</a>

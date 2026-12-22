@@ -3,7 +3,6 @@ import { computed } from 'vue'
 import NewsList from './NewsList.vue'
 import SiteHeader from './SiteHeader.vue'
 import { formatDay, rules, texts } from '../news'
-import { pageFor } from '../pages'
 
 const props = defineProps({ page: { type: Object, required: true } })
 const lang = computed(() => props.page.lang)
@@ -38,7 +37,7 @@ const t = computed(() => texts[lang.value])
             </li>
           </ul>
           <p class="mt-6 text-sm text-slate-600">{{ t.wrong }}
-            <a :href="pageFor('contact', lang).path" class="underline hover:text-indigo-600">{{ t.tell }}</a>
+            <a href="https://github.com/ajahansh/morta-me/issues/new" target="_blank" rel="noopener" class="underline hover:text-indigo-600">{{ t.tell }}</a>
           </p>
         </section>
       </main>

@@ -6,7 +6,7 @@ import { instalment, repaymentTable, breakEven } from './logic/mortgage'
 import { messages } from './i18n'
 import { euro, euroCents, percent } from './format'
 import { formatDay } from './news'
-import { pageFor, translations } from './pages'
+import { translations } from './pages'
 import gsap from 'gsap'
 // Served from this site, so no visitor data goes to a font provider.
 import '@fontsource/inter/400.css'
@@ -21,11 +21,11 @@ import {
 
 const SUPPORT_URL = 'https://buy.stripe.com/14A5kwf7894wdmu8uFfYY00'
 const PAYPAL_URL = 'https://paypal.me/ajahansh'
+const REPORT_URL = 'https://github.com/ajahansh/morta-me/issues/new'
 
 const props = defineProps({ page: { type: Object, required: true } })
 const lang = props.page.lang // Each language is its own page, so this never changes.
 const t = messages[lang]
-const contactPath = pageFor('contact', lang).path
 const format = (v) => euro(v, lang)
 const formatDec = (v) => euroCents(v, lang)
 
@@ -174,7 +174,6 @@ watch(
             </button>
           </nav>
           <nav class="flex gap-4 text-sm font-semibold text-slate-600" :aria-label="t.languages">
-            <a :href="contactPath" class="hover:text-indigo-600">Contact</a>
             <a v-for="p in translations(page)" :key="p.path" :href="p.path" :lang="p.lang" :hreflang="p.lang"
               :aria-current="p.lang === lang ? 'page' : undefined"
               :class="p.lang === lang ? 'text-indigo-600' : 'hover:text-indigo-600'">{{ p.lang.toUpperCase() }}</a>
@@ -435,7 +434,7 @@ watch(
                 <p class="glossary-text italic opacity-80">
                   {{ t.disclaimerText }}
                 </p>
-                <p class="glossary-text">{{ t.wrong }} <a :href="contactPath" class="underline">{{ t.tell }}</a>.</p>
+                <p class="glossary-text">{{ t.wrong }} <a :href="REPORT_URL" target="_blank" rel="noopener" class="underline">{{ t.tell }}</a>. {{ t.noPersonal }}</p>
               </div>
             </div>
 
