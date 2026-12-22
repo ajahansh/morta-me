@@ -46,6 +46,15 @@ docker compose -f docker-compose.prod.yml up -d
 * `src/guides.js` holds the guides. Their amounts come from the calculator's rules, but rates and conditions in the sentences are written by hand. Check them when you change a rule in `src/logic/belgium.js`.
 * `src/pages.js` lists every page with its address, title and description. The build adds each one to the sitemap.
 
+## ✉️ Contact form
+
+`src/pages/ContactPage.vue` sends the form to `worker/index.js`, which emails it with Cloudflare Email Service. This is free, because it only sends to a verified address. Cloudflare needs:
+
+* `morta.me` as a sending domain, and the owner's address as a verified destination address.
+* That address in the runtime secret `CONTACT_TO` of the `morta-me` Worker. Never write it in this repository.
+
+Spam protection: a hidden field, a check that the form was sent from this site, and at most 3 messages a minute per visitor.
+
 ## 🔎 Weekly news and rule check
 
 Every Monday, `.github/workflows/weekly-check.yml` runs `scripts/weekly-check.mjs`. It uses no paid service and no AI.
