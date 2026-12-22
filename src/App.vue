@@ -3,6 +3,10 @@ import { ref, computed, watch, reactive, onMounted } from 'vue'
 import { Engines } from './logic/engines'
 import { BE_RULES, registrationDuty, ruleOn, purchaseDeedCosts, mortgageDeedCosts } from './logic/belgium'
 import { instalment, repaymentTable, breakEven } from './logic/mortgage'
+import { messages } from './i18n'
+import { euro, euroCents, percent } from './format'
+import { formatDay } from './news'
+import { translations } from './pages'
 import gsap from 'gsap'
 // Served from this site, so no visitor data goes to a font provider.
 import '@fontsource/inter/400.css'
@@ -18,6 +22,12 @@ import {
 const SUPPORT_URL = 'https://buy.stripe.com/14A5kwf7894wdmu8uFfYY00'
 const PAYPAL_URL = 'https://paypal.me/ajahansh'
 const REPORT_URL = 'https://github.com/ajahansh/morta-me/issues/new'
+
+const props = defineProps({ page: { type: Object, required: true } })
+const lang = props.page.lang // Each language is its own page, so this never changes.
+const t = messages[lang]
+const format = (v) => euro(v, lang)
+const formatDec = (v) => euroCents(v, lang)
 
 // --- LOGIC & STATE ---
 const selectedCountry = ref('BE')
@@ -52,7 +62,7 @@ const num = (v) => Number(v) || 0
 
 const countries = Object.values(Engines).filter(c => c.enabled)
 const currentEngine = computed(() => Engines[selectedCountry.value])
-const taxOption = computed(() => currentEngine.value.defaultTaxes.find(t => t.id === selectedTaxId.value))
+const taxOption = computed(() => currentEngine.value.defaultTaxes.find(tax => tax.id === selectedTaxId.value))
 const isCustomTax = computed(() => taxOption.value.regime === null)
 const isFlandersOwnHome = computed(() => taxOption.value.regime === 'flandersOwnHome')
 
@@ -64,11 +74,11 @@ const taxSource = computed(() => isCustomTax.value ? null : BE_RULES.registratio
 const taxNote = computed(() => {
   if (isCustomTax.value) return ''
   const { rate, exempt, exemptMaxPrice } = ruleOn(BE_RULES.registration[taxOption.value.regime].versions, agreementDate.value)
-  const percent = `${(rate * 100).toLocaleString(currentEngine.value.locale)}%`
-  if (!exempt) return percent
+  const text = percent(rate, lang)
+  if (!exempt) return text
   return num(propertyPrice.value) <= exemptMaxPrice
-    ? `${percent} above the first €${format(exempt)}`
-    : `${percent}, no exemption above €${format(exemptMaxPrice)}`
+    ? t.exemptBelow(text, format(exempt))
+    : t.exemptLost(text, format(exemptMaxPrice))
 })
 
 // --- WATCHERS ---
@@ -131,20 +141,6 @@ const display = reactive({
   resale: sale.value.withInterest
 })
 
-// --- DYNAMIC LOCALIZATION ---
-const format = (v) => {
-  const locale = currentEngine.value.locale || 'de-DE'
-  return Math.round(v).toLocaleString(locale)
-}
-
-const formatDec = (v) => {
-  const locale = currentEngine.value.locale || 'de-DE'
-  return v.toLocaleString(locale, { 
-    minimumFractionDigits: 2, 
-    maximumFractionDigits: 2 
-  })
-}
-
 // --- GSAP TWEENING LOGIC ---
 watch(
   [totalUpfront, monthlyPayment, () => sale.value.withInterest],
@@ -162,11 +158,11 @@ watch(
       
       <header class="flex flex-col md:flex-row justify-between items-center gap-8">
         <div class="flex items-center gap-5 group cursor-default">
-          <img src="./assets/logo.svg" alt="MortaMe Logo" class="logo-animate w-14 h-14 md:w-16 md:h-16 object-contain flex-shrink-0" />
+          <img src="./assets/logo.svg" alt="" class="logo-animate w-14 h-14 md:w-16 md:h-16 object-contain flex-shrink-0" />
           
           <div class="flex flex-col justify-center">
-            <h1 class="brand-header leading-none">MortaMe.</h1>
-            <p class="brand-sub">The Most Transparent Mortgage Simulator</p>
+            <p class="brand-header leading-none">MortaMe.</p>
+            <h1 class="brand-sub">{{ t.heading }}</h1>
           </div>
         </div>
 
@@ -177,109 +173,114 @@ watch(
               <img :src="c.flag" class="w-4 h-3 rounded-sm"> {{ c.name }}
             </button>
           </nav>
+          <nav class="flex gap-4 text-sm font-semibold text-slate-600" :aria-label="t.languages">
+            <a v-for="p in translations(page)" :key="p.path" :href="p.path" :lang="p.lang" :hreflang="p.lang"
+              :aria-current="p.lang === lang ? 'page' : undefined"
+              :class="p.lang === lang ? 'text-indigo-600' : 'hover:text-indigo-600'">{{ p.lang.toUpperCase() }}</a>
+          </nav>
         </div>
       </header>
 
       <div class="grid lg:grid-cols-12 gap-8 lg:gap-12">
         <section class="lg:col-span-5 space-y-8">
           <div class="glass-panel p-8 md:p-10">
-            <div class="panel-tag">Configurator</div>
+            <div class="panel-tag">{{ t.configurator }}</div>
             
             <div class="space-y-10 mt-6">
               <div class="value-hero">
-                <label>Property Valuation</label>
+                <label for="price">{{ t.price }}</label>
                 <div class="flex items-center">
                   <span class="currency">€</span>
-                  <input type="number" v-model="propertyPrice" class="hero-input">
+                  <input id="price" type="number" v-model="propertyPrice" class="hero-input">
                 </div>
               </div>
 
               <div class="space-y-6">
-                <h3 class="fancy-title"><Landmark :size="20"/> Loan Terms</h3>
+                <h2 class="fancy-title"><Landmark :size="20"/> {{ t.loanTerms }}</h2>
                 <div class="control-card">
                   <div class="flex justify-between items-end mb-4">
                     <label class="tiny-label flex items-center gap-1 group relative cursor-help">
-                      Loan Amount
+                      {{ t.loanAmount }}
                       <Info :size="12" class="text-slate-300 group-hover:text-indigo-500 transition-colors" />
                       <div class="custom-tooltip">
-                        <p class="font-black mb-1 uppercase text-[9px] text-indigo-400">Borrowing Rules</p>
-                        {{ currentEngine.regulations[0]?.value }}
+                        <p class="font-black mb-1 uppercase text-[9px] text-indigo-400">{{ t.borrowingRules }}</p>
+                        {{ t.borrowingText }}
                       </div>
                     </label>
                     <div class="flex items-center font-serif text-2xl font-bold text-indigo-600">
-                      €<input type="number" v-model="loanAmount" class="inline-input w-36">
+                      €<input type="number" v-model="loanAmount" :aria-label="t.loanAmount" class="inline-input w-36">
                     </div>
                   </div>
-                  <input type="range" :value="(loanAmount/propertyPrice)*100" @input="loanAmount = Math.round(propertyPrice * ($event.target.value / 100))" min="10" :max="currentEngine.maxLTV * 100" class="range-slider">
-                  <div class="flex justify-between mt-2 text-[10px] font-bold text-slate-400"><span>10%</span><span>LTV: {{ propertyPrice > 0 ? Math.round((loanAmount/propertyPrice)*100) : 0 }}%</span></div>
+                  <input type="range" :value="(loanAmount/propertyPrice)*100" @input="loanAmount = Math.round(propertyPrice * ($event.target.value / 100))" min="10" :max="currentEngine.maxLTV * 100" :aria-label="t.ltv" class="range-slider">
+                  <div class="flex justify-between mt-2 text-[10px] font-bold text-slate-400"><span>10%</span><span>{{ t.ltv }}: {{ propertyPrice > 0 ? Math.round((loanAmount/propertyPrice)*100) : 0 }}%</span></div>
                   
                   <div class="grid grid-cols-2 gap-4 mt-6">
                     <div class="input-cell">
-                      <label>Rate (%)</label>
-                      <input type="number" step="0.001" v-model="annualRate">
+                      <label for="rate">{{ t.rate }}</label>
+                      <input id="rate" type="number" step="0.001" v-model="annualRate">
                     </div>
                     
                     <div class="input-cell col-span-2 sm:col-span-1">
                       <div class="flex justify-between items-center mb-1">
-                        <label>Duration</label>
-                        <span class="text-sm font-black text-indigo-600">{{ durationYears }} Years</span>
+                        <label for="duration">{{ t.duration }}</label>
+                        <span class="text-sm font-black text-indigo-600">{{ t.years(durationYears) }}</span>
                       </div>
-                      <input type="range" v-model.number="durationYears" min="5" max="30" step="1" class="range-slider mt-2">
+                      <input id="duration" type="range" v-model.number="durationYears" min="5" max="30" step="1" class="range-slider mt-2">
                       <div class="flex justify-between mt-1 text-[8px] font-black text-slate-400 uppercase tracking-tighter">
-                        <span>5y</span>
-                        <span>30y</span>
+                        <span>{{ t.yearsShort(5) }}</span>
+                        <span>{{ t.yearsShort(30) }}</span>
                       </div>
                     </div>
 
-                    <div class="input-cell"><label>Admin Fee (€)</label><input type="number" v-model="adminFees"></div>
+                    <div class="input-cell"><label for="admin-fee">{{ t.adminFee }}</label><input id="admin-fee" type="number" v-model="adminFees"></div>
                     <div class="input-cell">
-                      <label for="rounding">Bank Rounding</label>
+                      <label for="rounding">{{ t.rounding }}</label>
                       <select id="rounding" v-model="rounding" class="bg-transparent font-bold text-sm outline-none text-slate-900 w-full">
-                        <option value="exact">Exact</option>
-                        <option value="rounded">Rounded</option>
+                        <option value="exact">{{ t.exact }}</option>
+                        <option value="rounded">{{ t.rounded }}</option>
                       </select>
                     </div>
                   </div>
-                  <p class="hint mt-4">Banks turn the yearly rate into a monthly one. Some round it, which moves the payment by a few cents. If your offer differs slightly, try the other option.</p>
-                  <p v-if="loanTooHigh" class="mt-4 text-xs font-bold text-rose-600" role="alert">The loan is higher than the price. Banks rarely accept this.</p>
+                  <p class="hint mt-4">{{ t.roundingHint }}</p>
+                  <p v-if="loanTooHigh" class="mt-4 text-xs font-bold text-rose-600" role="alert">{{ t.loanTooHigh }}</p>
                 </div>
               </div>
 
               <div class="space-y-6">
-                <h3 class="fancy-title group relative cursor-help">
-                  <Scale :size="20"/> Notary & Taxes
+                <h2 class="fancy-title group relative cursor-help">
+                  <Scale :size="20"/> {{ t.notaryTaxes }}
                   <Info :size="14" class="text-slate-300 group-hover:text-indigo-500" />
                   <div class="custom-tooltip !left-0 !translate-x-0 w-64">
-                    <p class="font-black mb-1 uppercase text-[9px] text-indigo-400">Regional Regulations</p>
-                    {{ currentEngine.regulations[1]?.value }}
+                    <p class="font-black mb-1 uppercase text-[9px] text-indigo-400">{{ t.regionalRules }}</p>
+                    {{ t.regionalText }}
                   </div>
-                </h3>
+                </h2>
                 <div class="tax-card space-y-6">
                   <div class="space-y-2">
-                    <label class="tiny-label-indigo">{{ currentEngine.labels.regTitle }}</label>
+                    <label for="region" class="tiny-label-indigo">{{ t.registrationTax }}</label>
                     <div class="flex gap-2">
-                      <select v-model="selectedTaxId" class="select-field">
-                        <option v-for="tax in currentEngine.defaultTaxes" :key="tax.id" :value="tax.id">{{ tax.label }}</option>
+                      <select id="region" v-model="selectedTaxId" class="select-field">
+                        <option v-for="tax in currentEngine.defaultTaxes" :key="tax.id" :value="tax.id">{{ t.taxes[tax.id] }}</option>
                       </select>
-                      <input v-if="isCustomTax" type="number" step="0.001" v-model="customTaxRate" class="select-field-sm">
+                      <input v-if="isCustomTax" type="number" step="0.001" v-model="customTaxRate" :aria-label="t.customRate" class="select-field-sm">
                     </div>
-                    <p v-if="taxNote" class="hint">{{ taxNote }}. <a :href="taxSource" target="_blank" rel="noopener" class="underline">Source</a>, checked {{ BE_RULES.checkedOn }}.</p>
+                    <p v-if="taxNote" class="hint">{{ taxNote }}. <a :href="taxSource" target="_blank" rel="noopener" class="underline">{{ t.source }}</a>, {{ t.checkedOn(formatDay(BE_RULES.checkedOn)) }}.</p>
                   </div>
                   <div v-if="isFlandersOwnHome" class="space-y-2">
-                    <label for="agreement" class="tiny-label-indigo">Sales agreement signed on</label>
+                    <label for="agreement" class="tiny-label-indigo">{{ t.agreement }}</label>
                     <input id="agreement" type="date" v-model="agreementDate" class="select-field w-full">
-                    <p class="hint">2% if you sign the sales agreement (compromis) before 1 January 2027, 3% from that day. With mutual purchase options, the date of the deed counts.</p>
+                    <p class="hint">{{ t.agreementHint }}</p>
                     <label v-if="showCoreCity" class="flex items-center gap-2 text-xs font-bold text-slate-600">
-                      <input type="checkbox" v-model="coreCity"> In a core city or the Flemish periphery of Brussels
+                      <input type="checkbox" v-model="coreCity"> {{ t.coreCity }}
                     </label>
                   </div>
                   <div class="grid grid-cols-2 gap-4">
-                    <div class="edit-cell"><label>Tax Amount</label><input type="number" v-model="regTax" :readonly="!isCustomTax"></div>
-                    <div class="edit-cell"><label>Purchase Deed</label><input type="number" step="0.01" v-model="purchaseDeed"></div>
-                    <div class="edit-cell"><label>Mortgage Deed</label><input type="number" step="0.01" v-model="mortgageDeed"></div>
-                    <div class="edit-cell"><label>Selling Costs (Estimate)</label><input type="number" v-model="sellingCosts"></div>
+                    <div class="edit-cell"><label for="tax-amount">{{ t.taxAmount }}</label><input id="tax-amount" type="number" v-model="regTax" :readonly="!isCustomTax"></div>
+                    <div class="edit-cell"><label for="purchase-deed">{{ t.purchaseDeed }}</label><input id="purchase-deed" type="number" step="0.01" v-model="purchaseDeed"></div>
+                    <div class="edit-cell"><label for="mortgage-deed">{{ t.mortgageDeed }}</label><input id="mortgage-deed" type="number" step="0.01" v-model="mortgageDeed"></div>
+                    <div class="edit-cell"><label for="selling-costs">{{ t.sellingCosts }}</label><input id="selling-costs" type="number" v-model="sellingCosts"></div>
                   </div>
-                  <p class="hint">Deed costs include notary fees, duties and VAT, and follow the <a :href="BE_RULES.deeds.source" target="_blank" rel="noopener" class="underline">official notary calculators</a> for a full mortgage. Selling costs cover the mortgage release and any agent: change them to fit your case.</p>
+                  <p class="hint">{{ t.deedHint[0] }} <a :href="BE_RULES.deeds.source" target="_blank" rel="noopener" class="underline">{{ t.deedHint[1] }}</a> {{ t.deedHint[2] }}</p>
                 </div>
               </div>
             </div>
@@ -291,31 +292,29 @@ watch(
             <div class="summary-card-dark group relative cursor-help">
               <span class="summary-label flex items-center gap-2">
                 <Wallet :size="16"/> 
-                Upfront Capital
+                {{ t.upfront }}
                 <Info :size="14" class="text-white/40 group-hover:text-indigo-300 transition-all" />
               </span>
-              <h2 class="summary-value">€{{ format(display.upfront) }}</h2>
-              <p class="summary-footer">Own Deposit + Legal + Bank Fees</p>
+              <p class="summary-value">{{ format(display.upfront) }}</p>
+              <p class="summary-footer">{{ t.upfrontParts }}</p>
               <div class="custom-tooltip w-full !bottom-4">
-                <p class="font-black mb-1 uppercase text-[9px] text-indigo-400">Cash Breakdown</p>
-                Includes €{{ format(upfrontDeposit) }} deposit, €{{ format(regTax) }} tax, and €{{ format(buyingCosts - regTax) }} in deed and bank fees.
+                <p class="font-black mb-1 uppercase text-[9px] text-indigo-400">{{ t.cashBreakdown }}</p>
+                {{ t.cashText(format(upfrontDeposit), format(regTax), format(buyingCosts - regTax)) }}
               </div>
             </div>
             
             <div class="summary-card-light">
-              <span class="summary-label-indigo"><Calendar :size="16"/> Monthly Payment</span>
-              <h2 class="summary-value-dark">
-                €{{ formatDec(display.monthly) }}
-              </h2>
+              <span class="summary-label-indigo"><Calendar :size="16"/> {{ t.monthly }}</span>
+              <p class="summary-value-dark">{{ formatDec(display.monthly) }}</p>
               <p class="summary-footer-dark">
-                Fixed rate of {{ annualRate || 0 }}%, {{ totalMonths }} months
+                {{ t.fixedRate(percent(num(annualRate) / 100, lang), totalMonths) }}
               </p>
             </div>
           </div>
 
           <div class="glass-panel-flat p-8 md:p-12 space-y-12">
             <div class="flex justify-between items-center border-b pb-6">
-              <h3 class="fancy-title-large">Financial Analysis</h3>
+              <h2 class="fancy-title-large">{{ t.analysis }}</h2>
               <BarChart3 class="text-indigo-600" :size="28"/>
             </div>
 
@@ -323,28 +322,28 @@ watch(
               <div class="space-y-4">
                 <span class="label-bold flex items-center gap-2 group relative cursor-help">
                   <Target :size="16" class="text-rose-500"/> 
-                  Break-Even Price
+                  {{ t.breakEven }}
                   <Info :size="14" class="text-slate-300 group-hover:text-indigo-500 transition-colors" />
                   
                   <div class="custom-tooltip w-64">
-                    <p class="font-black mb-1 uppercase text-[9px] text-rose-400">Investment Target</p>
-                    Selling for this amount pays back the bank and returns everything you paid: price, buying costs, interest, the early repayment fee and selling costs. Upkeep and insurance are not included.
+                    <p class="font-black mb-1 uppercase text-[9px] text-rose-400">{{ t.breakEvenTitle }}</p>
+                    {{ t.breakEvenText }}
                   </div>
                 </span>
                 <div class="highlight-box">
-                  <div class="text-4xl font-serif font-black">€{{ format(display.resale) }}</div>
-                  <div class="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-2">If sold after {{ saleYear }} {{ saleYear === 1 ? 'year' : 'years' }}</div>
-                  <input type="range" v-model.number="saleYear" min="1" :max="durationYears" step="1" class="range-slider mt-4" aria-label="Years until you sell">
-                  <p class="mt-4 text-xs font-bold text-slate-500">Without interest: €{{ format(sale.withoutInterest) }}</p>
+                  <div class="text-4xl font-serif font-black">{{ format(display.resale) }}</div>
+                  <div class="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-2">{{ t.soldAfter(t.years(saleYear)) }}</div>
+                  <input type="range" v-model.number="saleYear" min="1" :max="durationYears" step="1" class="range-slider mt-4" :aria-label="t.saleYear">
+                  <p class="mt-4 text-xs font-bold text-slate-500">{{ t.withoutInterestLine }} {{ format(sale.withoutInterest) }}</p>
                 </div>
                 <label class="flex items-center justify-between gap-4 text-xs font-bold text-slate-600">
-                  Rent you no longer pay (€/month)
+                  {{ t.rent }}
                   <input type="number" min="0" v-model="rentSaved" class="w-24 p-2 bg-slate-50 rounded-xl text-right outline-none">
                 </label>
               </div>
 
               <div class="space-y-6">
-                <span class="label-bold flex items-center gap-2"><TrendingUp :size="16" class="text-indigo-600"/> Your First Payment</span>
+                <span class="label-bold flex items-center gap-2"><TrendingUp :size="16" class="text-indigo-600"/> {{ t.firstPayment }}</span>
                 <div class="space-y-4">
                   <div class="progress-track h-8">
                     <div class="bar-equity flex items-center px-3 overflow-hidden" :style="{ width: share(firstCapital) + '%' }">
@@ -355,41 +354,41 @@ watch(
                     </div>
                   </div>
                   <div class="grid grid-cols-2 gap-2 text-[11px] font-black uppercase tracking-tight">
-                    <div class="text-indigo-600"> Loan repaid: <span class="block text-lg font-serif">€{{ formatDec(firstCapital) }}</span></div>
-                    <div class="text-rose-500 text-right"> Interest: <span class="block text-lg font-serif">€{{ formatDec(firstInterest) }}</span></div>
+                    <div class="text-indigo-600"> {{ t.loanRepaid }} <span class="block text-lg font-serif">{{ formatDec(firstCapital) }}</span></div>
+                    <div class="text-rose-500 text-right"> {{ t.interest }} <span class="block text-lg font-serif">{{ formatDec(firstInterest) }}</span></div>
                   </div>
-                  <p class="hint">You pay the most interest at the start. Over the full loan, interest averages {{ Math.round(share(totalInterestPaid / totalMonths)) }}% of each payment.</p>
+                  <p class="hint">{{ t.interestHint(percent(Math.round(share(totalInterestPaid / totalMonths)) / 100, lang)) }}</p>
                 </div>
               </div>
             </div>
 
             <div class="overflow-x-auto">
               <table class="w-full text-sm text-right" style="font-variant-numeric: tabular-nums">
-                <caption class="label-bold text-left mb-4">What must your home sell for?</caption>
+                <caption class="label-bold text-left mb-4">{{ t.tableTitle }}</caption>
                 <thead class="text-[10px] uppercase text-slate-500">
-                  <tr><th scope="col" class="text-left py-2">Sold after</th><th scope="col">Interest paid</th><th scope="col">Without interest</th><th scope="col">With interest</th></tr>
+                  <tr><th v-for="(name, i) in t.tableHead" :key="name" scope="col" class="py-2 pl-3" :class="{ 'text-left !pl-0': i === 0 }">{{ name }}</th></tr>
                 </thead>
                 <tbody>
                   <tr v-for="row in saleRows" :key="row.years" class="border-t border-slate-100">
-                    <th scope="row" class="text-left py-2 font-bold whitespace-nowrap">{{ row.years }} {{ row.years === 1 ? 'year' : 'years' }}</th>
-                    <td>€{{ format(row.interest) }}</td><td>€{{ format(row.withoutInterest) }}</td><td class="font-bold">€{{ format(row.withInterest) }}</td>
+                    <th scope="row" class="text-left py-2 font-bold whitespace-nowrap">{{ t.years(row.years) }}</th>
+                    <td>{{ format(row.interest) }}</td><td>{{ format(row.withoutInterest) }}</td><td class="font-bold">{{ format(row.withInterest) }}</td>
                   </tr>
                 </tbody>
               </table>
-              <p v-if="rentSaved > 0" class="hint mt-3">The last column already subtracts the rent you no longer pay.</p>
+              <p v-if="rentSaved > 0" class="hint mt-3">{{ t.rentHint }}</p>
             </div>
             <div class="pt-10 border-t grid sm:grid-cols-2 gap-10">
               <div class="cost-stat">
                 <div class="icon-circle-rose"><Landmark :size="24"/></div>
                 <div>
-                  <label class="tiny-label">Total Interest Cost</label>
-                  <span class="stat-num-rose">€{{ formatDec(totalInterestPaid) }}</span>
+                  <label class="tiny-label">{{ t.totalInterest }}</label>
+                  <span class="stat-num-rose">{{ formatDec(totalInterestPaid) }}</span>
                 </div>
               </div>
               <div class="cost-stat sm:justify-end text-right">
                 <div class="order-2 sm:order-1">
-                  <label class="tiny-label">Total Repaid to the Bank</label>
-                  <span class="stat-num">€{{ formatDec(num(loanAmount) + totalInterestPaid) }}</span>
+                  <label class="tiny-label">{{ t.totalRepaid }}</label>
+                  <span class="stat-num">{{ formatDec(num(loanAmount) + totalInterestPaid) }}</span>
                 </div>
                 <div class="icon-circle-slate order-1 sm:order-2"><TrendingUp :size="24"/></div>
               </div>
@@ -398,44 +397,44 @@ watch(
           
           <section class="glass-panel-flat p-8 md:p-12 flex flex-col sm:flex-row items-center gap-8" aria-labelledby="support-title">
             <div class="flex-1 space-y-2">
-              <h3 id="support-title" class="fancy-title">Did this help you?</h3>
+              <h2 id="support-title" class="fancy-title">{{ t.supportTitle }}</h2>
               <p class="text-sm leading-relaxed text-slate-600">
-                Amir runs this site as a personal project. No bank or broker pays for it. Your support pays for hosting and for keeping the rates up to date.
+                {{ t.supportText }}
               </p>
             </div>
             <div class="text-center">
-              <a :href="SUPPORT_URL" target="_blank" rel="noopener" class="support-btn"><Heart :size="18"/> Support morta.me</a>
-              <p class="hint mt-2">One-time, any amount. Card or Bancontact, via Stripe.</p>
-              <p class="hint">Or use <a :href="PAYPAL_URL" target="_blank" rel="noopener" class="underline">PayPal</a>.</p>
+              <a :href="SUPPORT_URL" target="_blank" rel="noopener" class="support-btn"><Heart :size="18"/> {{ t.supportButton }}</a>
+              <p class="hint mt-2">{{ t.supportHint }}</p>
+              <p class="hint">{{ t.supportOr }} <a :href="PAYPAL_URL" target="_blank" rel="noopener" class="underline">PayPal</a>.</p>
             </div>
           </section>
 
           <footer class="glossary-panel">
             <div class="grid lg:grid-cols-3 gap-12">
               <div class="space-y-4">
-                <h4 class="glossary-header"><Info :size="16"/> Open Source</h4>
+                <h2 class="glossary-header"><Info :size="16"/> {{ t.openSource }}</h2>
                 <p class="glossary-text">
-                  MortaMe is an open-source project designed to bring 100% transparency to the mortgage process. No hidden trackers, no lead-generation—just math for your benefit!
+                  {{ t.openSourceText }}
                 </p>
-                <a href="https://github.com/ajahansh/morta-me" target="_blank" class="github-link relative z-50"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg></a>
+                <a href="https://github.com/ajahansh/morta-me" target="_blank" rel="noopener" :aria-label="t.code" class="github-link relative z-50"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg></a>
               </div>
 
               <div class="space-y-4">
-                <h4 class="glossary-header"><Target :size="16"/> Helpful Tips</h4>
+                <h2 class="glossary-header"><Target :size="16"/> {{ t.tips }}</h2>
                 <ul class="glossary-text space-y-3">
                   <li class="flex gap-2">
                     <span class="text-indigo-500 font-bold">•</span>
-                    <span><strong>LTV Impact:</strong> Borrowing less than 80% of the price often gets you a lower rate.</span>
+                    <span><strong>{{ t.tipTitle }}</strong> {{ t.tipText }}</span>
                   </li>
                 </ul>
               </div>
 
               <div class="space-y-4">
-                <h4 class="glossary-header"><Landmark :size="16"/> Legal Disclaimer</h4>
+                <h2 class="glossary-header"><Landmark :size="16"/> {{ t.disclaimer }}</h2>
                 <p class="glossary-text italic opacity-80">
-                  This simulator is for educational purposes only. Always consult a financial advisor before making any decisions.
+                  {{ t.disclaimerText }}
                 </p>
-                <p class="glossary-text">Does a number look wrong? <a :href="REPORT_URL" target="_blank" rel="noopener" class="underline">Tell us on GitHub</a>. Please leave out personal details.</p>
+                <p class="glossary-text">{{ t.wrong }} <a :href="REPORT_URL" target="_blank" rel="noopener" class="underline">{{ t.tell }}</a>. {{ t.noPersonal }}</p>
               </div>
             </div>
 

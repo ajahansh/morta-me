@@ -1,29 +1,18 @@
 <script setup>
 import { computed } from 'vue'
 import NewsList from './NewsList.vue'
+import SiteHeader from './SiteHeader.vue'
 import { formatDay, rules, texts } from '../news'
-import { pageFor, translations } from '../pages'
 
 const props = defineProps({ page: { type: Object, required: true } })
 const lang = computed(() => props.page.lang)
 const t = computed(() => texts[lang.value])
-const calculator = computed(() => pageFor('calculator', lang.value))
 </script>
 
 <template>
   <div class="min-h-screen bg-[#F8FAFC] font-sans p-4 md:p-12 text-slate-900">
     <div class="max-w-5xl mx-auto space-y-10">
-      <header class="flex flex-wrap justify-between items-center gap-4">
-        <a :href="calculator.path" class="flex items-center gap-3 text-2xl font-black">
-          <img src="/logo.svg" alt="" class="w-10 h-10"> MortaMe.
-        </a>
-        <nav class="flex items-center gap-4 text-sm font-semibold text-slate-600">
-          <a :href="calculator.path" class="hover:text-indigo-600">{{ t.calculator }}<template v-if="calculator.lang !== lang"> ({{ calculator.lang.toUpperCase() }})</template></a>
-          <a v-for="p in translations(page)" :key="p.path" :href="p.path" :lang="p.lang" :hreflang="p.lang"
-            :aria-current="p.lang === lang ? 'page' : undefined"
-            :class="p.lang === lang ? 'text-indigo-600' : 'hover:text-indigo-600'">{{ p.lang.toUpperCase() }}</a>
-        </nav>
-      </header>
+      <SiteHeader :page="page" />
 
       <main class="space-y-10">
         <section class="bg-white rounded-3xl shadow-xl border border-slate-100 p-6 md:p-10">
