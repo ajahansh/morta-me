@@ -33,10 +33,3 @@ jobs:
           git diff --cached --quiet || git commit -m 'Update news and rule checks'
           git pull --rebase origin main
           git push origin HEAD:main
-
-  deploy:
-    needs: check
-    permissions:
-      contents: read
-    uses: ./.github/workflows/deploy.yml
-    secrets: inherit
