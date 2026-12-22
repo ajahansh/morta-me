@@ -1,0 +1,45 @@
+{
+    "rules": {
+        "flanders-own-home": {
+            "lastOk": "2026-12-22"
+        },
+        "flanders-standard": {
+            "lastOk": "2026-12-22"
+        },
+        "brussels-abatement": {
+            "lastOk": "2026-12-22"
+        },
+        "wallonia-rates": {
+            "lastOk": "2026-12-22"
+        },
+        "early-repayment": {
+            "lastOk": "2026-12-22"
+        }
+    },
+    "news": {
+        "notaris-nl": {
+            "lastOk": "2026-12-22"
+        },
+        "notaire-fr": {
+            "lastOk": "2026-12-22"
+        },
+        "nbb-en": {
+            "lastOk": "2026-12-22"
+        },
+        "nbb-nl": {
+            "lastOk": "2026-12-22"
+        },
+        "nbb-fr": {
+            "lastOk": "2026-12-22"
+        },
+        "fsma-en": {
+            "lastOk": "2026-12-22"
+        },
+        "fsma-nl": {
+            "lastOk": "2026-12-22"
+        },
+        "fsma-fr": {
+            "lastOk": "2026-12-22"
+        }
+    }
+}

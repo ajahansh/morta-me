@@ -1,5 +1,3 @@
-import { createApp } from 'vue'
-import App from './App.vue'
-import './style.css' // Created for Tailwind
+import { createPage } from './app'
 
-createApp(App).mount('#app')
+createPage(window.location.pathname).mount('#app')

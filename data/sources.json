@@ -1,0 +1,76 @@
+{
+    "rules": [
+        {
+            "id": "flanders-own-home",
+            "kind": "codex",
+            "article": 1239489,
+            "official": true,
+            "url": "https://codex.vlaanderen.be/Portals/Codex/documenten/1023499.html",
+            "source": "Vlaamse Codex Fiscaliteit, art. 2.9.4.2.11",
+            "label": {
+                "en": "Flanders: registration duty on an only own home",
+                "nl": "Vlaanderen: verkooprecht voor de enige eigen woning",
+                "fr": "Flandre : droits d’enregistrement pour l’habitation propre et unique"
+            }
+        },
+        {
+            "id": "flanders-standard",
+            "kind": "codex",
+            "article": 1192166,
+            "official": true,
+            "url": "https://codex.vlaanderen.be/Portals/Codex/documenten/1023499.html",
+            "source": "Vlaamse Codex Fiscaliteit, art. 2.9.4.1.1",
+            "label": {
+                "en": "Flanders: standard registration duty",
+                "nl": "Vlaanderen: gewoon tarief van het verkooprecht",
+                "fr": "Flandre : taux normal des droits d’enregistrement"
+            }
+        },
+        {
+            "id": "brussels-abatement",
+            "kind": "page",
+            "official": true,
+            "url": "https://fiscalite.brussels/fr/abattement",
+            "source": "Bruxelles Fiscalité",
+            "label": {
+                "en": "Brussels: registration duty and abatement",
+                "nl": "Brussel: registratierechten en abattement",
+                "fr": "Bruxelles : droits d’enregistrement et abattement"
+            }
+        },
+        {
+            "id": "wallonia-rates",
+            "kind": "page",
+            "official": false,
+            "url": "https://www.notaire.be/immobilier/acheter-et-vendre-un-bien-immobilier/les-frais-lies-lachat/droits-denregistrement-en-region-wallonne",
+            "source": "Notaire.be",
+            "label": {
+                "en": "Wallonia: registration duty",
+                "nl": "Wallonië: registratierechten",
+                "fr": "Wallonie : droits d’enregistrement"
+            }
+        },
+        {
+            "id": "early-repayment",
+            "kind": "page",
+            "official": true,
+            "url": "https://www.wikifin.be/nl/woning-en-hypothecaire-lening/hypothecaire-lening/vervroegde-stopzetting-van-je-hypothecair-1",
+            "source": "Wikifin (FSMA)",
+            "label": {
+                "en": "Belgium: indemnity for early repayment",
+                "nl": "België: wederbeleggingsvergoeding",
+                "fr": "Belgique : indemnité de remploi"
+            }
+        }
+    ],
+    "news": [
+        { "id": "notaris-nl", "kind": "notary", "lang": "nl", "name": "Notaris.be", "url": "https://www.notaris.be/nieuws" },
+        { "id": "notaire-fr", "kind": "notary", "lang": "fr", "name": "Notaire.be", "url": "https://www.notaire.be/actualites" },
+        { "id": "nbb-en", "kind": "rss", "lang": "en", "name": "National Bank of Belgium", "url": "https://www.nbb.be/en/news_rss.xml" },
+        { "id": "nbb-nl", "kind": "rss", "lang": "nl", "name": "Nationale Bank van België", "url": "https://www.nbb.be/nl/news_rss.xml" },
+        { "id": "nbb-fr", "kind": "rss", "lang": "fr", "name": "Banque nationale de Belgique", "url": "https://www.nbb.be/fr/news_rss.xml" },
+        { "id": "fsma-en", "kind": "rss", "lang": "en", "name": "FSMA", "url": "https://www.fsma.be/en/news-articles/rss.xml" },
+        { "id": "fsma-nl", "kind": "rss", "lang": "nl", "name": "FSMA", "url": "https://www.fsma.be/nl/news-articles/rss.xml" },
+        { "id": "fsma-fr", "kind": "rss", "lang": "fr", "name": "FSMA", "url": "https://www.fsma.be/fr/news-articles/rss.xml" }
+    ]
+}

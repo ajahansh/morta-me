@@ -6,7 +6,8 @@
     "license": "SEE LICENSE IN LICENSE.md",
     "scripts": {
         "dev": "vite",
-        "build": "vite build",
+        "build": "vite build && vite build --ssr src/entry-server.js --outDir .ssr && node scripts/prerender.mjs",
+        "check": "node scripts/weekly-check.mjs",
         "preview": "vite preview",
         "test": "node --test"
     },

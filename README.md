@@ -36,6 +36,31 @@ npm test
 docker compose -f docker-compose.prod.yml up -d
 ```
 
+## 📄 Pages
+
+`src/pages.js` lists every page with its address, language, title and description. `npm run build` writes each one as finished HTML in `dist/`, with the sitemap, the language links and a 404 page. To add a translation, add an entry with the same `id` and another `lang`.
+
+## 🔎 Weekly news and rule check
+
+Every Monday, `.github/workflows/weekly-check.yml` runs `scripts/weekly-check.mjs`. It uses no paid service and no AI.
+
+- **News:** it keeps headlines about buying a home from the sources in `data/sources.json`, and publishes them as links.
+- **Rules:** it compares the text of official pages with the last version read (`data/rule-texts.json`). When a text changes, it opens a GitHub issue with the old and new text. The site shows "We are reviewing it" until that issue is closed.
+- **It never changes a rate.** After a person confirms a change in the official text, update `src/logic/`, add a line to `data/announcements.json`, and close the issue.
+- If a source cannot be read for 21 days, it opens an issue too.
+
+Run it by hand with `npm run check -- --dry-run`, which saves nothing.
+
+## ☁️ Hosting on Cloudflare
+
+The site is only static files (`wrangler.jsonc`), so it needs no server.
+
+1. In Cloudflare, create an API token with the "Edit Cloudflare Workers" template.
+2. In this repository's settings, under Secrets and variables > Actions, add the secret `CLOUDFLARE_API_TOKEN` and the variable `CLOUDFLARE_ACCOUNT_ID`. The next deploy also publishes to a `workers.dev` address.
+3. Add `morta.me` to Cloudflare and move the nameservers. Copy the existing DNS records first. Email forwarding from the current registrar stops with its nameservers, so set up Cloudflare Email Routing before the move.
+4. Add `morta.me` as a custom domain of the `morta-me` Worker, and a redirect rule from `www.morta.me` to `morta.me`.
+5. When the site works there, set the variable `OLD_SERVER` to `off`, then remove the self-hosted runner and the server.
+
 ## 🤝 Contributing
 
 Contributions are welcome! Whether it's adding support for French/Dutch mortgage rules, adding other regions or improving the UI, please feel free to open a Pull Request.
