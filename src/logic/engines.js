@@ -1,31 +1,37 @@
+import { belgianMonthlyRate } from './mortgage.js'
+
+// Only countries with `enabled: true` are shown. NL and FR stay hidden until their rules are checked.
 export const Engines = {
     BE: {
         name: "Belgium",
         code: "BE",
+        enabled: true,
         locale: "de-BE",
         flag: "https://flagcdn.com/w80/be.png",
         currency: "€",
-        calculateMonthlyRate: (annualRate) => annualRate > 0 ? Math.pow(1 + annualRate / 100, 1 / 12) - 1 : 0,
-        maxLTV: 0.90,
+        calculateMonthlyRate: belgianMonthlyRate,
+        maxLTV: 1.00,
         labels: {
-            misc: "Aktekosten",
-            tax: "BTW (VAT)",
             regTitle: "Registration Tax"
         },
         regulations: [
-            { label: "Loan-to-Value", value: "Capped at 90% for standard buyers (10% deposit required)." },
-            { label: "Registration Tax", value: "3% for first-time buyers in Flanders; 12.5% in Brussels/Wallonia (with abatements)." },
+            { label: "Loan-to-Value", value: "Banks usually lend up to 90% of the price. That is a guideline of the National Bank, not a law: they may go higher for some buyers." },
+            { label: "Registration Tax", value: "The rate depends on the region, on whether this is your only own home, and in Flanders on the date you sign the sales agreement (compromis)." },
         ],
         defaultTaxes: [
-            { id: 'be_fl_first', label: 'Flanders (First Home) - 2%', rate: 0.02 },
-            { id: 'be_fl_std', label: 'Flanders (Standard) - 12%', rate: 0.12 },
-            { id: 'be_bru', label: 'Brussels (Abattement) - 12.5%', rate: 0.125 },
-            { id: 'be_custom', label: 'Custom %', rate: null }
+            { id: 'be_fl_own', label: 'Flanders: only own home', regime: 'flandersOwnHome', ownHome: true },
+            { id: 'be_fl_other', label: 'Flanders: other purchase', regime: 'flandersOther', ownHome: false },
+            { id: 'be_bru_own', label: 'Brussels: only own home', regime: 'brusselsOwnHome', ownHome: true },
+            { id: 'be_bru_other', label: 'Brussels: other purchase', regime: 'brusselsOther', ownHome: false },
+            { id: 'be_wal_own', label: 'Wallonia: only own home', regime: 'walloniaOwnHome', ownHome: true },
+            { id: 'be_wal_other', label: 'Wallonia: other purchase', regime: 'walloniaOther', ownHome: false },
+            { id: 'be_custom', label: 'Custom %', regime: null, ownHome: false }
         ]
     },
     NL: {
         name: "Netherlands",
         code: "NL",
+        enabled: false,
         locale: "nl-NL",
         flag: "https://flagcdn.com/w80/nl.png",
         currency: "€",
@@ -51,6 +57,7 @@ export const Engines = {
     FR: {
         name: "France",
         code: "FR",
+        enabled: false,
         locale: "fr-FR",
         flag: "https://flagcdn.com/w80/fr.png",
         currency: "€",

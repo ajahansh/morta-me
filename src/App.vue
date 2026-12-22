@@ -1,7 +1,15 @@
 <script setup>
 import { ref, computed, watch, reactive, onMounted, onUnmounted } from 'vue'
 import { Engines } from './logic/engines'
+import { BE_RULES, registrationDuty, ruleOn, purchaseDeedCosts, mortgageDeedCosts } from './logic/belgium'
+import { instalment, repaymentTable, breakEven } from './logic/mortgage'
 import gsap from 'gsap'
+// Served from this site, so no visitor data goes to a font provider.
+import '@fontsource/inter/400.css'
+import '@fontsource/inter/600.css'
+import '@fontsource/inter/800.css'
+import '@fontsource/playfair-display/700.css'
+import '@fontsource/playfair-display/900.css'
 import { 
   Wallet, Calendar, Info, Scale, Landmark, 
   BarChart3, Target, TrendingUp, Heart,
@@ -25,78 +33,110 @@ const loanAmount = ref(270000)
 const durationYears = ref(20)
 const annualRate = ref(2.570)
 
-const selectedTaxId = ref('be_fl_first')
-const customTaxRate = ref(2.000) 
-const regTax = ref(6000)      
-const allOtherCosts = ref(2321)  
-const miscCosts = ref(1489)   
-const notaryVAT = ref(740)    
+const rounding = ref('exact')
 
-const adminFees = ref(350)    
-const cancellationFine = ref(1.0)
+const selectedTaxId = ref('be_fl_own')
+// Fixed date for the pre-rendered page; replaced by today's date in the browser.
+const agreementDate = ref('2027-01-01')
+const coreCity = ref(false)
+const customTaxRate = ref(2.000)
+const regTax = ref(0)
+const purchaseDeed = ref(0)
+const mortgageDeed = ref(0)
 
-// --- TAX REFUND NETHERLANDS ---
-const taxRefundEnabled = ref(true)
-const incomeTaxBracket = ref(36.97) // Standard NL bracket
+const adminFees = ref(350)
+const sellingCosts = ref(1000)
+const saleYear = ref(5)
+const rentSaved = ref(0)
+
+onMounted(() => {
+  const now = new Date()
+  const two = (v) => String(v).padStart(2, '0')
+  agreementDate.value = `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`
+})
+
+const num = (v) => Number(v) || 0
+
+const countries = Object.values(Engines).filter(c => c.enabled)
+const currentEngine = computed(() => Engines[selectedCountry.value])
+const taxOption = computed(() => currentEngine.value.defaultTaxes.find(t => t.id === selectedTaxId.value))
+const isCustomTax = computed(() => taxOption.value.regime === null)
+const isFlandersOwnHome = computed(() => taxOption.value.regime === 'flandersOwnHome')
+
+const flanders = BE_RULES.registration.flandersOwnHome
+const showCoreCity = computed(() => isFlandersOwnHome.value
+  && num(propertyPrice.value) > flanders.modest.maxPrice
+  && num(propertyPrice.value) <= flanders.modest.maxPriceCoreCity)
+const taxSource = computed(() => isCustomTax.value ? null : BE_RULES.registration[taxOption.value.regime].source)
+const taxNote = computed(() => {
+  if (isCustomTax.value) return ''
+  const { rate, exempt, exemptMaxPrice } = ruleOn(BE_RULES.registration[taxOption.value.regime].versions, agreementDate.value)
+  const percent = `${(rate * 100).toLocaleString(currentEngine.value.locale)}%`
+  if (!exempt) return percent
+  return num(propertyPrice.value) <= exemptMaxPrice
+    ? `${percent} above the first €${format(exempt)}`
+    : `${percent}, no exemption above €${format(exemptMaxPrice)}`
+})
+
+// --- WATCHERS ---
+// The loan keeps its share of the price when the price changes.
+const loanShare = ref(loanAmount.value / propertyPrice.value)
+watch(loanAmount, (loan) => {
+  if (num(loan) > 0 && num(propertyPrice.value) > 0) loanShare.value = loan / propertyPrice.value
+})
+watch(propertyPrice, (price) => {
+  if (num(price) > 0) loanAmount.value = Math.round(price * loanShare.value)
+}, { flush: 'sync' })
+
+watch([taxOption, propertyPrice, agreementDate, coreCity, customTaxRate], () => {
+  const price = num(propertyPrice.value)
+  regTax.value = isCustomTax.value
+    ? Math.round(price * num(customTaxRate.value)) / 100
+    : registrationDuty(taxOption.value.regime, price, agreementDate.value, { coreCity: coreCity.value })
+}, { immediate: true })
+watch([taxOption, propertyPrice], () => {
+  purchaseDeed.value = purchaseDeedCosts(num(propertyPrice.value), taxOption.value.ownHome)
+}, { immediate: true })
+watch([taxOption, loanAmount], () => {
+  mortgageDeed.value = mortgageDeedCosts(num(loanAmount.value), taxOption.value.ownHome)
+}, { immediate: true })
+watch(durationYears, (years) => { if (saleYear.value > years) saleYear.value = years })
+
+// --- MATH & FINANCIALS ---
+const totalMonths = computed(() => durationYears.value * 12)
+const monthlyRate = computed(() => currentEngine.value.calculateMonthlyRate(num(annualRate.value), rounding.value))
+const table = computed(() => repaymentTable(num(loanAmount.value), monthlyRate.value, totalMonths.value, rounding.value))
+const monthlyPayment = computed(() => instalment(num(loanAmount.value), monthlyRate.value, totalMonths.value, rounding.value))
+const totalInterestPaid = computed(() => table.value.at(-1)?.interestSoFar ?? 0)
+const firstInterest = computed(() => table.value[0]?.interest ?? 0)
+const firstCapital = computed(() => table.value[0]?.capital ?? 0)
+const share = (part) => monthlyPayment.value > 0 ? (part / monthlyPayment.value) * 100 : 0
+
+const buyingCosts = computed(() => num(regTax.value) + num(purchaseDeed.value) + num(mortgageDeed.value) + num(adminFees.value))
+const upfrontDeposit = computed(() => num(propertyPrice.value) - num(loanAmount.value))
+const loanTooHigh = computed(() => upfrontDeposit.value < 0)
+const totalUpfront = computed(() => upfrontDeposit.value + buyingCosts.value)
+
+const breakEvenAt = (years) => breakEven({
+  price: num(propertyPrice.value),
+  buyingCosts: buyingCosts.value,
+  sellingCosts: num(sellingCosts.value),
+  table: table.value,
+  monthlyRate: monthlyRate.value,
+  years,
+  penaltyMonths: BE_RULES.earlyRepayment.maxMonthsOfInterest,
+  rentSaved: num(rentSaved.value),
+})
+const sale = computed(() => breakEvenAt(saleYear.value))
+const saleRows = computed(() => [1, 2, 3, 5, 10, 15, 20, 25, 30].filter(y => y <= durationYears.value).map(breakEvenAt))
 
 // --- ANIMATION STATE ---
 // This object holds the numbers currently visible to the user
 const display = reactive({
-  upfront: 0,
-  monthly: 0,
-  resale: 0,
-  principal: 0,
-  interest: 0
+  upfront: totalUpfront.value,
+  monthly: monthlyPayment.value,
+  resale: sale.value.withInterest
 })
-
-const currentEngine = computed(() => Engines[selectedCountry.value])
-const isCustomTax = computed(() => selectedTaxId.value.includes('custom'))
-
-// --- WATCHERS ---
-watch(selectedCountry, (newCountry) => {
-  selectedTaxId.value = Engines[newCountry].defaultTaxes[0].id
-})
-
-watch([selectedTaxId, propertyPrice], ([newId, newPrice]) => {
-  const preset = currentEngine.value.defaultTaxes.find(t => t.id === newId)
-  if (preset && preset.rate !== null) {
-    regTax.value = Math.round(newPrice * preset.rate)
-  }
-})
-
-// --- MATH & FINANCIALS ---
-const monthlyRate = computed(() => currentEngine.value.calculateMonthlyRate(annualRate.value))
-const totalMonths = computed(() => durationYears.value * 12)
-const monthlyPayment = computed(() => {
-  const r = monthlyRate.value, n = totalMonths.value, p = loanAmount.value
-  if (r <= 0) return p / n; 
-  return (p * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1)
-})
-
-const totalInterestPaid = computed(() => (monthlyPayment.value * totalMonths.value) - loanAmount.value)
-const avgMonthlyInterest = computed(() => totalInterestPaid.value / totalMonths.value)
-const avgMonthlyPrincipal = computed(() => monthlyPayment.value - avgMonthlyInterest.value)
-
-const totalNotaryPayable = computed(() => Number(regTax.value) + Number(allOtherCosts.value) + Number(miscCosts.value) + Number(notaryVAT.value))
-const upfrontDeposit = computed(() => propertyPrice.value - loanAmount.value)
-const totalUpfront = computed(() => upfrontDeposit.value + totalNotaryPayable.value + adminFees.value)
-
-const lossFreeResale = computed(() => {
-  const buyFees = totalNotaryPayable.value + adminFees.value
-  const sellFees = totalNotaryPayable.value - regTax.value
-  const bankPenalty = loanAmount.value * (cancellationFine.value / 100)
-  return propertyPrice.value + buyFees + sellFees + bankPenalty
-})
-
-// --- EXTRA MATH NETHERLANDS ---
-const monthlyTaxRefund = computed(() => {
-  if (selectedCountry.value !== 'NL' || !taxRefundEnabled.value) return 0
-  // Interest * Tax Bracket = Refund
-  return avgMonthlyInterest.value * (incomeTaxBracket.value / 100)
-})
-
-const netMonthlyPayment = computed(() => monthlyPayment.value - monthlyTaxRefund.value)
-
 
 // --- DYNAMIC LOCALIZATION ---
 const format = (v) => {
@@ -114,27 +154,12 @@ const formatDec = (v) => {
 
 // --- GSAP TWEENING LOGIC ---
 watch(
-  [totalUpfront, monthlyPayment, lossFreeResale, avgMonthlyPrincipal, avgMonthlyInterest, netMonthlyPayment], 
-  (newVals) => {
-    // Determine if we should animate to the Gross or Net monthly payment
-    const targetMonthly = (selectedCountry.value === 'NL' && taxRefundEnabled.value) 
-      ? newVals[5] // netMonthlyPayment
-      : newVals[1]; // monthlyPayment
-
+  [totalUpfront, monthlyPayment, () => sale.value.withInterest],
+  ([upfront, monthly, resale]) => {
     // Kill any active animations on 'display' to prevent "glitching"
     gsap.killTweensOf(display);
-
-    gsap.to(display, {
-      duration: 0.5,
-      ease: "power2.out",
-      upfront: newVals[0],
-      monthly: targetMonthly,
-      resale: newVals[2],
-      principal: newVals[3],
-      interest: newVals[4]
-    });
-  }, 
-  { immediate: true }
+    gsap.to(display, { duration: 0.5, ease: "power2.out", upfront, monthly, resale });
+  }
 );
 </script>
 
@@ -153,8 +178,8 @@ watch(
         </div>
 
         <div class="flex items-center gap-4">
-          <nav class="country-nav">
-            <button v-for="c in Engines" :key="c.code" @click="selectedCountry = c.code"
+          <nav v-if="countries.length > 1" class="country-nav">
+            <button v-for="c in countries" :key="c.code" @click="selectedCountry = c.code"
               class="country-btn" :class="{ 'active': selectedCountry === c.code }">
               <img :src="c.flag" class="w-4 h-3 rounded-sm"> {{ c.name }}
             </button>
@@ -193,7 +218,7 @@ watch(
                     </div>
                   </div>
                   <input type="range" :value="(loanAmount/propertyPrice)*100" @input="loanAmount = Math.round(propertyPrice * ($event.target.value / 100))" min="10" :max="currentEngine.maxLTV * 100" class="range-slider">
-                  <div class="flex justify-between mt-2 text-[10px] font-bold text-slate-400"><span>10%</span><span>LTV: {{ Math.round((loanAmount/propertyPrice)*100) }}%</span></div>
+                  <div class="flex justify-between mt-2 text-[10px] font-bold text-slate-400"><span>10%</span><span>LTV: {{ propertyPrice > 0 ? Math.round((loanAmount/propertyPrice)*100) : 0 }}%</span></div>
                   
                   <div class="grid grid-cols-2 gap-4 mt-6">
                     <div class="input-cell">
@@ -206,16 +231,24 @@ watch(
                         <label>Duration</label>
                         <span class="text-sm font-black text-indigo-600">{{ durationYears }} Years</span>
                       </div>
-                      <input type="range" v-model.number="durationYears" min="5" max="25" step="1" class="range-slider mt-2">
+                      <input type="range" v-model.number="durationYears" min="5" max="30" step="1" class="range-slider mt-2">
                       <div class="flex justify-between mt-1 text-[8px] font-black text-slate-400 uppercase tracking-tighter">
                         <span>5y</span>
-                        <span>25y</span>
+                        <span>30y</span>
                       </div>
                     </div>
 
                     <div class="input-cell"><label>Admin Fee (€)</label><input type="number" v-model="adminFees"></div>
-                    <div class="input-cell"><label>Exit Fine (%)</label><input type="number" step="0.1" v-model="cancellationFine"></div>
+                    <div class="input-cell">
+                      <label for="rounding">Bank Rounding</label>
+                      <select id="rounding" v-model="rounding" class="bg-transparent font-bold text-sm outline-none text-slate-900 w-full">
+                        <option value="exact">Exact</option>
+                        <option value="rounded">Rounded</option>
+                      </select>
+                    </div>
                   </div>
+                  <p class="hint mt-4">Banks turn the yearly rate into a monthly one. Some round it, which moves the payment by a few cents. If your offer differs slightly, try the other option.</p>
+                  <p v-if="loanTooHigh" class="mt-4 text-xs font-bold text-rose-600" role="alert">The loan is higher than the price. Banks rarely accept this.</p>
                 </div>
               </div>
 
@@ -235,15 +268,25 @@ watch(
                       <select v-model="selectedTaxId" class="select-field">
                         <option v-for="tax in currentEngine.defaultTaxes" :key="tax.id" :value="tax.id">{{ tax.label }}</option>
                       </select>
-                      <input v-if="isCustomTax" type="number" step="0.001" v-model="customTaxRate" class="select-field-sm" @input="regTax = Math.round(propertyPrice * (customTaxRate / 100))">
+                      <input v-if="isCustomTax" type="number" step="0.001" v-model="customTaxRate" class="select-field-sm">
                     </div>
+                    <p v-if="taxNote" class="hint">{{ taxNote }}. <a :href="taxSource" target="_blank" rel="noopener" class="underline">Source</a>, checked {{ BE_RULES.checkedOn }}.</p>
+                  </div>
+                  <div v-if="isFlandersOwnHome" class="space-y-2">
+                    <label for="agreement" class="tiny-label-indigo">Sales agreement signed on</label>
+                    <input id="agreement" type="date" v-model="agreementDate" class="select-field w-full">
+                    <p class="hint">2% if you sign the sales agreement (compromis) before 1 January 2027, 3% from that day. With mutual purchase options, the date of the deed counts.</p>
+                    <label v-if="showCoreCity" class="flex items-center gap-2 text-xs font-bold text-slate-600">
+                      <input type="checkbox" v-model="coreCity"> In a core city or the Flemish periphery of Brussels
+                    </label>
                   </div>
                   <div class="grid grid-cols-2 gap-4">
                     <div class="edit-cell"><label>Tax Amount</label><input type="number" v-model="regTax" :readonly="!isCustomTax"></div>
-                    <div class="edit-cell"><label>Other Costs</label><input type="number" v-model="allOtherCosts"></div>
-                    <div class="edit-cell"><label>{{ currentEngine.labels.misc }}</label><input type="number" v-model="miscCosts"></div>
-                    <div class="edit-cell"><label>{{ currentEngine.labels.tax }}</label><input type="number" v-model="notaryVAT"></div>
+                    <div class="edit-cell"><label>Purchase Deed</label><input type="number" step="0.01" v-model="purchaseDeed"></div>
+                    <div class="edit-cell"><label>Mortgage Deed</label><input type="number" step="0.01" v-model="mortgageDeed"></div>
+                    <div class="edit-cell"><label>Selling Costs (Estimate)</label><input type="number" v-model="sellingCosts"></div>
                   </div>
+                  <p class="hint">Deed costs include notary fees, duties and VAT, and follow the <a :href="BE_RULES.deeds.source" target="_blank" rel="noopener" class="underline">official notary calculators</a> for a full mortgage. Selling costs cover the mortgage release and any agent: change them to fit your case.</p>
                 </div>
               </div>
             </div>
@@ -262,17 +305,17 @@ watch(
               <p class="summary-footer">Own Deposit + Legal + Bank Fees</p>
               <div class="custom-tooltip w-full !bottom-4">
                 <p class="font-black mb-1 uppercase text-[9px] text-indigo-400">Cash Breakdown</p>
-                Includes €{{ format(upfrontDeposit) }} deposit, €{{ format(regTax) }} tax, and €{{ format(totalNotaryPayable - regTax) }} in professional fees.
+                Includes €{{ format(upfrontDeposit) }} deposit, €{{ format(regTax) }} tax, and €{{ format(buyingCosts - regTax) }} in deed and bank fees.
               </div>
             </div>
             
             <div class="summary-card-light">
               <span class="summary-label-indigo"><Calendar :size="16"/> Monthly Payment</span>
               <h2 class="summary-value-dark">
-                €{{ formatDec(taxRefundEnabled && selectedCountry === 'NL' ? netMonthlyPayment : display.monthly) }}
+                €{{ formatDec(display.monthly) }}
               </h2>
               <p class="summary-footer-dark">
-                {{ taxRefundEnabled && selectedCountry === 'NL' ? 'Net Payment after Tax Credit' : `Full Amortization at ${annualRate}%` }}
+                Fixed rate of {{ annualRate || 0 }}%, {{ totalMonths }} months
               </p>
             </div>
           </div>
@@ -292,73 +335,68 @@ watch(
                   
                   <div class="custom-tooltip w-64">
                     <p class="font-black mb-1 uppercase text-[9px] text-rose-400">Investment Target</p>
-                    If you sell for this amount, you walk away with €0 loss after paying back the bank and recovering your buying costs.
+                    Selling for this amount pays back the bank and returns everything you paid: price, buying costs, interest, the early repayment fee and selling costs. Upkeep and insurance are not included.
                   </div>
                 </span>
                 <div class="highlight-box">
                   <div class="text-4xl font-serif font-black">€{{ format(display.resale) }}</div>
-                  <div class="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-2">Required Resale Value</div>
+                  <div class="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-2">If sold after {{ saleYear }} {{ saleYear === 1 ? 'year' : 'years' }}</div>
+                  <input type="range" v-model.number="saleYear" min="1" :max="durationYears" step="1" class="range-slider mt-4" aria-label="Years until you sell">
+                  <p class="mt-4 text-xs font-bold text-slate-500">Without interest: €{{ format(sale.withoutInterest) }}</p>
                 </div>
+                <label class="flex items-center justify-between gap-4 text-xs font-bold text-slate-600">
+                  Rent you no longer pay (€/month)
+                  <input type="number" min="0" v-model="rentSaved" class="w-24 p-2 bg-slate-50 rounded-xl text-right outline-none">
+                </label>
               </div>
 
               <div class="space-y-6">
-                <span class="label-bold"><TrendingUp :size="16" class="text-indigo-600"/> Monthly Wealth Allocation</span>
+                <span class="label-bold flex items-center gap-2"><TrendingUp :size="16" class="text-indigo-600"/> Your First Payment</span>
                 <div class="space-y-4">
-                  <div class="progress-track h-8"> 
-                    <div class="bar-equity flex items-center px-3 overflow-hidden transition-all duration-500" 
-                      :style="{ width: (avgMonthlyPrincipal/monthlyPayment)*100 + '%' }">
-                      <span class="text-[9px] text-white font-black whitespace-nowrap">
-                         {{ Math.round((avgMonthlyPrincipal/monthlyPayment)*100) }}%
-                      </span>
+                  <div class="progress-track h-8">
+                    <div class="bar-equity flex items-center px-3 overflow-hidden" :style="{ width: share(firstCapital) + '%' }">
+                      <span class="text-[9px] text-white font-black whitespace-nowrap">{{ Math.round(share(firstCapital)) }}%</span>
                     </div>
-                    <div class="bar-interest flex items-center justify-end px-3 overflow-hidden transition-all duration-500" 
-                      :style="{ width: (avgMonthlyInterest/monthlyPayment)*100 + '%' }">
-                      <span class="text-[9px] text-white font-black whitespace-nowrap">
-                        {{ Math.round((avgMonthlyInterest/monthlyPayment)*100) }}%
-                      </span>
+                    <div class="bar-interest flex items-center justify-end px-3 overflow-hidden" :style="{ width: share(firstInterest) + '%' }">
+                      <span class="text-[9px] text-white font-black whitespace-nowrap">{{ Math.round(share(firstInterest)) }}%</span>
                     </div>
                   </div>
                   <div class="grid grid-cols-2 gap-2 text-[11px] font-black uppercase tracking-tight">
-                    <div class="text-indigo-600"> Wealth (Equity): <span class="block text-lg font-serif">€{{ formatDec(display.principal) }}</span></div>
-                    <div class="text-rose-500 text-right"> Expense (Interest): <span class="block text-lg font-serif">€{{ formatDec(display.interest) }}</span></div>
+                    <div class="text-indigo-600"> Loan repaid: <span class="block text-lg font-serif">€{{ formatDec(firstCapital) }}</span></div>
+                    <div class="text-rose-500 text-right"> Interest: <span class="block text-lg font-serif">€{{ formatDec(firstInterest) }}</span></div>
                   </div>
+                  <p class="hint">You pay the most interest at the start. Over the full loan, interest averages {{ Math.round(share(totalInterestPaid / totalMonths)) }}% of each payment.</p>
                 </div>
               </div>
             </div>
-            <div v-if="selectedCountry === 'NL'" class="tax-card bg-emerald-50/30 border-emerald-100 mt-6">
-              <div class="flex items-center justify-between">
-                  <div class="flex items-center gap-3">
-                    <div class="p-2 bg-emerald-100 rounded-lg text-emerald-600">
-                      <Target :size="18" />
-                    </div>
-                    <div>
-                      <label class="tiny-label-indigo !text-emerald-600">Tax Credit (Hypotheekrenteaftrek)</label>
-                      <p class="text-[10px] font-bold text-slate-400 uppercase">Deduct interest from income tax</p>
-                    </div>
-                  </div>
-                  <button @click="taxRefundEnabled = !taxRefundEnabled" class="w-12 h-6 rounded-full transition-colors relative" :class="taxRefundEnabled ? 'bg-emerald-500' : 'bg-slate-300'">
-                    <div class="absolute top-1 bg-white w-4 h-4 rounded-full transition-all" :class="taxRefundEnabled ? 'left-7' : 'left-1'"></div>
-                  </button>
-              </div>  
-              <div v-if="taxRefundEnabled" class="mt-4 pt-4 border-t border-emerald-100/50">
-                <div class="flex justify-between items-center">
-                  <span class="text-[11px] font-black text-slate-500 uppercase">Estimated Refund:</span>
-                  <span class="text-emerald-600 font-serif font-bold text-lg">€{{ formatDec(monthlyTaxRefund) }} /mo</span>
-                </div>
-              </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-right" style="font-variant-numeric: tabular-nums">
+                <caption class="label-bold text-left mb-4">What must your home sell for?</caption>
+                <thead class="text-[10px] uppercase text-slate-500">
+                  <tr><th scope="col" class="text-left py-2">Sold after</th><th scope="col">Interest paid</th><th scope="col">Without interest</th><th scope="col">With interest</th></tr>
+                </thead>
+                <tbody>
+                  <tr v-for="row in saleRows" :key="row.years" class="border-t border-slate-100">
+                    <th scope="row" class="text-left py-2 font-bold whitespace-nowrap">{{ row.years }} {{ row.years === 1 ? 'year' : 'years' }}</th>
+                    <td>€{{ format(row.interest) }}</td><td>€{{ format(row.withoutInterest) }}</td><td class="font-bold">€{{ format(row.withInterest) }}</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p v-if="rentSaved > 0" class="hint mt-3">The last column already subtracts the rent you no longer pay.</p>
             </div>
             <div class="pt-10 border-t grid sm:grid-cols-2 gap-10">
               <div class="cost-stat">
                 <div class="icon-circle-rose"><Landmark :size="24"/></div>
                 <div>
                   <label class="tiny-label">Total Interest Cost</label>
-                  <span class="stat-num-rose">€{{ format(display.interest * totalMonths) }}</span>
+                  <span class="stat-num-rose">€{{ formatDec(totalInterestPaid) }}</span>
                 </div>
               </div>
               <div class="cost-stat sm:justify-end text-right">
                 <div class="order-2 sm:order-1">
-                  <label class="tiny-label">Total Maturity Value</label>
-                  <span class="stat-num">€{{ format(loanAmount + (display.interest * totalMonths)) }}</span>
+                  <label class="tiny-label">Total Repaid to the Bank</label>
+                  <span class="stat-num">€{{ formatDec(num(loanAmount) + totalInterestPaid) }}</span>
                 </div>
                 <div class="icon-circle-slate order-1 sm:order-2"><TrendingUp :size="24"/></div>
               </div>
@@ -380,7 +418,7 @@ watch(
                 <ul class="glossary-text space-y-3">
                   <li class="flex gap-2">
                     <span class="text-indigo-500 font-bold">•</span>
-                    <span><strong>LTV Impact:</strong> Lowering your Loan-to-Value below 80% often unlocks better interest rates.</span>
+                    <span><strong>LTV Impact:</strong> Borrowing less than 80% of the price often gets you a lower rate.</span>
                   </li>
                 </ul>
               </div>
@@ -462,8 +500,6 @@ watch(
 </template>
 
 <style scoped>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Playfair+Display:wght@700;900&display=swap');
-
 /* --- SMART TOOLTIP SYSTEM --- */
 .custom-tooltip { @apply invisible opacity-0 absolute bottom-full left-1/2 -translate-x-1/2 mb-3 w-56 p-4 bg-slate-900/95 backdrop-blur-md text-white text-[11px] leading-relaxed rounded-2xl shadow-2xl transition-all duration-200 z-50 pointer-events-none border border-white/10 font-sans font-medium text-left normal-case tracking-normal; transform: translate(-50%, 10px); }
 .custom-tooltip::after { content: ''; @apply absolute top-full left-1/2 -translate-x-1/2 border-8 border-transparent border-t-slate-900/95; }
@@ -492,7 +528,7 @@ watch(
 .value-hero { @apply p-8 bg-slate-50 rounded-[2.5rem] border border-transparent focus-within:border-indigo-100 transition-all; }
 .value-hero label { @apply text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-2; }
 .currency { font-family: 'Playfair Display', serif; @apply text-4xl font-bold text-indigo-600 mr-3; }
-.hero-input { font-family: 'Playfair Display', serif; @apply w-full bg-transparent text-5xl font-black outline-none text-slate-900; }
+.hero-input { font-family: 'Playfair Display', serif; @apply w-full min-w-0 bg-transparent text-4xl sm:text-5xl font-black outline-none text-slate-900; }
 .control-card { @apply p-6 bg-white rounded-3xl border border-slate-100; }
 .inline-input { @apply bg-transparent outline-none ml-1 text-right; }
 .input-cell { @apply flex flex-col p-4 bg-slate-50 rounded-2xl border border-transparent transition-all hover:bg-white hover:border-slate-100; }
@@ -521,6 +557,7 @@ watch(
 .bar-equity { @apply bg-indigo-600 h-full shadow-[0_0_15px_rgba(79,70,229,0.4)]; }
 .bar-interest { @apply bg-rose-500 h-full; }
 .cost-stat { @apply flex items-center gap-5; }
+.hint { @apply text-[11px] leading-relaxed text-slate-500 font-medium; }
 .tiny-label { @apply text-[10px] font-black text-slate-400 uppercase block; }
 .stat-num { font-family: 'Playfair Display', serif; @apply text-2xl font-bold text-slate-900; font-variant-numeric: tabular-nums; }
 .stat-num-rose { font-family: 'Playfair Display', serif; @apply text-2xl font-bold text-rose-500; font-variant-numeric: tabular-nums; }
