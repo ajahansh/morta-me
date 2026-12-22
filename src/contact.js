@@ -1,0 +1,62 @@
+// The contact form. The longest text per field is checked in the form and again in worker/index.js.
+export const FIELDS = { name: 100, email: 200, message: 5000, page: 200 }
+
+export const contactTexts = {
+    en: {
+        heading: 'Contact',
+        intro: 'Does a number or a sentence look wrong? Do you have a question or an idea? Write to Amir, who runs this site.',
+        message: 'Your message',
+        hint: 'If a number looks wrong, tell us what you filled in and what your bank or notary shows.',
+        name: 'Your name (optional)',
+        email: 'Your email address (optional)',
+        emailHint: 'Only needed if you want an answer.',
+        send: 'Send message',
+        sending: 'Sending…',
+        sent: 'Thank you. Your message is on its way to Amir.',
+        another: 'Write another message',
+        privacy: 'We email your message to Amir, with the page you came from. This site does not store it.',
+        errors: {
+            email: 'This email address does not look right. Please check it.',
+            limit: 'You sent several messages in a short time. Please wait a minute and try again.',
+            other: 'Your message was not sent. It is still here, so please try again later.',
+        },
+    },
+    nl: {
+        heading: 'Contact',
+        intro: 'Klopt een cijfer of een zin niet? Heb je een vraag of een idee? Schrijf naar Amir, die deze site beheert.',
+        message: 'Je bericht',
+        hint: 'Klopt een cijfer niet? Vertel wat je hebt ingevuld en wat je bank of notaris vermeldt.',
+        name: 'Je naam (optioneel)',
+        email: 'Je e-mailadres (optioneel)',
+        emailHint: 'Alleen nodig als je een antwoord wilt.',
+        send: 'Bericht versturen',
+        sending: 'Bezig met versturen…',
+        sent: 'Bedankt. Je bericht is onderweg naar Amir.',
+        another: 'Nog een bericht schrijven',
+        privacy: 'We mailen je bericht naar Amir, met de pagina waar je vandaan kwam. Deze site bewaart het niet.',
+        errors: {
+            email: 'Dit e-mailadres lijkt niet te kloppen. Kijk het even na.',
+            limit: 'Je hebt kort na elkaar meerdere berichten verstuurd. Wacht een minuut en probeer het opnieuw.',
+            other: 'Je bericht is niet verstuurd. Het staat hier nog, dus probeer het later opnieuw.',
+        },
+    },
+    fr: {
+        heading: 'Contact',
+        intro: 'Un chiffre ou une phrase vous semble incorrect\u00a0? Vous avez une question ou une idée\u00a0? Écrivez à Amir, qui gère ce site.',
+        message: 'Votre message',
+        hint: 'Si un chiffre vous semble incorrect, dites-nous ce que vous avez rempli et ce qu’indique votre banque ou votre notaire.',
+        name: 'Votre nom (facultatif)',
+        email: 'Votre adresse e-mail (facultatif)',
+        emailHint: 'Nécessaire seulement si vous souhaitez une réponse.',
+        send: 'Envoyer le message',
+        sending: 'Envoi en cours…',
+        sent: 'Merci. Votre message est en route vers Amir.',
+        another: 'Écrire un autre message',
+        privacy: 'Nous envoyons votre message par e-mail à Amir, avec la page d’où vous venez. Ce site ne le conserve pas.',
+        errors: {
+            email: 'Cette adresse e-mail semble incorrecte. Vérifiez-la.',
+            limit: 'Vous avez envoyé plusieurs messages en peu de temps. Attendez une minute et réessayez.',
+            other: 'Votre message n’a pas été envoyé. Il est toujours ici\u00a0: réessayez plus tard.',
+        },
+    },
+}
