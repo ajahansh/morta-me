@@ -1,6 +1,8 @@
 # Dependencies
 node_modules/
 dist/
+.ssr/
+.wrangler/
 
 # Env & Secrets
 .env

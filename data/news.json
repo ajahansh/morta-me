@@ -1,0 +1,76 @@
+{
+    "items": {
+        "en": [
+            {
+                "title": "Monetary policy decisions - December 2026",
+                "url": "https://www.nbb.be/en/news/monetary-policy-decisions-december-2026",
+                "date": "2026-12-17",
+                "source": "National Bank of Belgium"
+            },
+            {
+                "title": "Monetary policy decisions - October 2026",
+                "url": "https://www.nbb.be/en/news/monetary-policy-decisions-october-2026",
+                "date": "2026-10-29",
+                "source": "National Bank of Belgium"
+            },
+            {
+                "title": "Monetary policy decisions - September 2026",
+                "url": "https://www.nbb.be/en/news/monetary-policy-decisions-september-2026",
+                "date": "2026-09-10",
+                "source": "National Bank of Belgium"
+            }
+        ],
+        "nl": [
+            {
+                "title": "Monetairbeleidsbeslissingen - december 2026",
+                "url": "https://www.nbb.be/nl/nieuws/monetairbeleidsbeslissingen-december-2026",
+                "date": "2026-12-17",
+                "source": "Nationale Bank van België"
+            },
+            {
+                "title": "De notarisfactuur: het gros gaat naar de overheid",
+                "url": "https://www.notaris.be/nieuws/de-notarisfactuur-het-gros-gaat-naar-de-overheid-0",
+                "date": "2026-11-19",
+                "source": "Notaris.be"
+            },
+            {
+                "title": "Monetairbeleidsbeslissingen - Oktober 2026",
+                "url": "https://www.nbb.be/nl/nieuws/monetairbeleidsbeslissingen-oktober-2026",
+                "date": "2026-10-29",
+                "source": "Nationale Bank van België"
+            },
+            {
+                "title": "Monetairbeleidsbeslissingen - september 2026",
+                "url": "https://www.nbb.be/nl/nieuws/monetairbeleidsbeslissingen-september-2026",
+                "date": "2026-09-10",
+                "source": "Nationale Bank van België"
+            }
+        ],
+        "fr": [
+            {
+                "title": "Décisions de politique monétaire - Décembre 2026",
+                "url": "https://www.nbb.be/fr/actualites/decisions-de-politique-monetaire-decembre-2026",
+                "date": "2026-12-17",
+                "source": "Banque nationale de Belgique"
+            },
+            {
+                "title": "Décisions de politique monétaire - Octobre 2026",
+                "url": "https://www.nbb.be/fr/actualites/decisions-de-politique-monetaire-octobre-2026",
+                "date": "2026-10-29",
+                "source": "Banque nationale de Belgique"
+            },
+            {
+                "title": "Acheter à Bruxelles, en Flandre ou en Wallonie : que choisissent les Bruxellois ?",
+                "url": "https://www.notaire.be/actualites/acheter-bruxelles-en-flandre-ou-en-wallonie-que-choisissent-les-bruxellois",
+                "date": "2026-10-29",
+                "source": "Notaire.be"
+            },
+            {
+                "title": "Décisions de politique monétaire - septembre 2026",
+                "url": "https://www.nbb.be/fr/actualites/decisions-de-politique-monetaire-septembre-2026",
+                "date": "2026-09-10",
+                "source": "Banque nationale de Belgique"
+            }
+        ]
+    }
+}
