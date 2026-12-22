@@ -40,6 +40,12 @@ docker compose -f docker-compose.prod.yml up -d
 
 `src/pages.js` lists every page with its address, language, title and description. `npm run build` writes each one as finished HTML in `dist/`, with the sitemap, the language links and a 404 page. To add a translation, add an entry with the same `id` and another `lang`.
 
+## 📝 Texts and guides
+
+* `src/i18n.js` holds the calculator texts in English, Dutch and French.
+* `src/guides.js` holds the guides. Their amounts come from the calculator's rules, but rates and conditions in the sentences are written by hand. Check them when you change a rule in `src/logic/belgium.js`.
+* `src/pages.js` lists every page with its address, title and description. The build adds each one to the sitemap.
+
 ## 🔎 Weekly news and rule check
 
 Every Monday, `.github/workflows/weekly-check.yml` runs `scripts/weekly-check.mjs`. It uses no paid service and no AI.
