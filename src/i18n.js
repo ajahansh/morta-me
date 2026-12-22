@@ -83,8 +83,7 @@ export const messages = {
         disclaimer: 'Legal Disclaimer',
         disclaimerText: 'This simulator is for educational purposes only. Always consult a financial advisor before making any decisions.',
         wrong: 'Does a number look wrong?',
-        tell: 'Tell us on GitHub',
-        noPersonal: 'Please leave out personal details.',
+        tell: 'Tell us',
     },
     nl: {
         heading: 'Hypotheek berekenen in België',
@@ -169,8 +168,7 @@ export const messages = {
         disclaimer: 'Disclaimer',
         disclaimerText: 'Deze simulator is louter informatief. Vraag altijd advies aan een financieel adviseur voor je een beslissing neemt.',
         wrong: 'Klopt een cijfer of een zin niet?',
-        tell: 'Meld het op GitHub',
-        noPersonal: 'Vermeld geen persoonlijke gegevens.',
+        tell: 'Meld het ons',
     },
     fr: {
         heading: 'Simulateur de crédit hypothécaire en Belgique',
@@ -255,7 +253,6 @@ export const messages = {
         disclaimer: 'Avertissement',
         disclaimerText: 'Ce simulateur est purement informatif. Consultez toujours un conseiller financier avant de prendre une décision.',
         wrong: 'Un chiffre ou une phrase vous semble incorrect ?',
-        tell: 'Signalez-le sur GitHub',
-        noPersonal: 'N’indiquez pas de données personnelles.',
+        tell: 'Signalez-le',
     },
 }
