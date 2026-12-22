@@ -8,7 +8,7 @@ Morta.me is a high-performance, single-page application (SPA) built with **Vue 3
 ## 🇪🇺 Built for Europe (for now)
 Unlike generic calculators, Morta.me is built to handle the specificities of European mortgage markets.
 - **Belgian Compliance:** Built-in logic for the **3-month interest penalty** (wederbeleggingsvergoeding) capped by law.
-- **Regional Taxes:** Toggle between Flanders (2% primary residence), Wallonia (3%), and Brussels (abattement rules) for 2026.
+- **Regional Taxes:** Flanders (2%, or 3% for sales agreements from 1 January 2027), Wallonia (3%) and Brussels (first €200,000 exempt), plus the standard rates. All rates, sources and start dates are in `src/logic/belgium.js`.
 - **Privacy First:** 100% client-side. No data ever leaves your browser. No authentication, no cookies, no tracking.
 
 ## 🚀 Getting Started
@@ -23,6 +23,12 @@ Run the following command to start a local development server with hot-reloading
 docker compose -f docker-compose.dev.yml up --build
 ```
 Access the app at http://localhost:5173
+
+**Run the calculator tests** (needs Node 22, no packages):
+
+```bash
+npm test
+```
 
 **Start the production stack:**
 
