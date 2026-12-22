@@ -16,6 +16,7 @@ import {
 } from 'lucide-vue-next'
 
 const SUPPORT_URL = 'https://buy.stripe.com/14A5kwf7894wdmu8uFfYY00'
+const PAYPAL_URL = 'https://paypal.me/ajahansh'
 const REPORT_URL = 'https://github.com/ajahansh/morta-me/issues/new'
 
 // --- LOGIC & STATE ---
@@ -405,6 +406,7 @@ watch(
             <div class="text-center">
               <a :href="SUPPORT_URL" target="_blank" rel="noopener" class="support-btn"><Heart :size="18"/> Support morta.me</a>
               <p class="hint mt-2">One-time, any amount. Card or Bancontact, via Stripe.</p>
+              <p class="hint">Or use <a :href="PAYPAL_URL" target="_blank" rel="noopener" class="underline">PayPal</a>.</p>
             </div>
           </section>
 
