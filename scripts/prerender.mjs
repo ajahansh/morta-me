@@ -1,6 +1,6 @@
 // Runs after the two Vite builds: writes one finished HTML file per page, a 404 page and the sitemap into dist/.
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
-import { SITE, pages, render, translations } from '../.ssr/entry-server.js'
+import { SITE, pageFor, pages, render, translations } from '../.ssr/entry-server.js'
 
 const dist = new URL('../dist/', import.meta.url)
 const template = await readFile(new URL('index.html', dist), 'utf8')
@@ -14,6 +14,29 @@ function fill(lang, head, app) {
     }, template)
 }
 
+/** What the page is, in the schema.org format that search engines read. */
+function structuredData(page) {
+    const calculator = pageFor('calculator', page.lang), name = (p) => p.title.replace(' | MortaMe', '')
+    if (page === calculator) {
+        return {
+            '@context': 'https://schema.org',
+            '@type': 'WebApplication',
+            name: 'MortaMe',
+            url: SITE + page.path,
+            description: page.description,
+            inLanguage: `${page.lang}-BE`,
+            applicationCategory: 'FinanceApplication',
+            operatingSystem: 'Any',
+            offers: { '@type': 'Offer', price: 0, priceCurrency: 'EUR' },
+        }
+    }
+    return {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [calculator, page].map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: name(p), item: SITE + p.path })),
+    }
+}
+
 function head(page) {
     const title = escape(page.title), description = escape(page.description), url = SITE + page.path
     const alternates = translations(page)
@@ -22,12 +45,16 @@ function head(page) {
         `<meta name="description" content="${description}">`,
         `<link rel="canonical" href="${url}">`,
         ...(alternates.length > 1 ? alternates.map((p) => `<link rel="alternate" hreflang="${p.lang}-BE" href="${SITE}${p.path}">`) : []),
+        ...(alternates.length > 1 ? [`<link rel="alternate" hreflang="x-default" href="${SITE}${pageFor(page.id, 'en').path}">`] : []),
         '<meta property="og:type" content="website">',
+        '<meta property="og:site_name" content="MortaMe">',
+        `<meta property="og:locale" content="${page.lang}_BE">`,
         `<meta property="og:url" content="${url}">`,
         `<meta property="og:title" content="${title}">`,
         `<meta property="og:description" content="${description}">`,
         `<meta property="og:image" content="${SITE}/og-preview.jpg">`,
         '<meta name="twitter:card" content="summary_large_image">',
+        `<script type="application/ld+json">${JSON.stringify(structuredData(page)).replace(/</g, '\\u003c')}</script>`,
     ].join('\n    ')
 }
 
