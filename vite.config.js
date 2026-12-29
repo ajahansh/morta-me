@@ -6,6 +6,8 @@ import vue from '@vitejs/plugin-vue'
 export default defineConfig({
   plugins: [vue()
     ],
+  // One style sheet, linked in every page. The styles of a country would otherwise arrive after its page is shown.
+  build: { cssCodeSplit: false },
   server: {
     host: '0.0.0.0', // Essential for Docker!
     port: 5173,

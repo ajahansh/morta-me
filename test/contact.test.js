@@ -71,7 +71,7 @@ test('other addresses still give the pages', async () => {
 })
 
 test('the form exists in every language', () => {
-    for (const lang of ['nl', 'fr']) {
+    for (const lang of ['nl', 'fr', 'de']) {
         assert.deepEqual(Object.keys(contactTexts[lang]), Object.keys(contactTexts.en))
         assert.deepEqual(Object.keys(contactTexts[lang].errors), Object.keys(contactTexts.en.errors))
     }

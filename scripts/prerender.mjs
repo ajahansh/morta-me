@@ -14,9 +14,12 @@ function fill(lang, head, app) {
     }, template)
 }
 
+/** Language and country, such as de-BE. The start page has no country. */
+const locale = ({ lang, country }) => (country ? `${lang}-${country.toUpperCase()}` : lang)
+
 /** What the page is, in the schema.org format that search engines read. */
 function structuredData(page) {
-    const calculator = pageFor('calculator', page.lang), name = (p) => p.title.replace(' | MortaMe', '')
+    const calculator = pageFor(page, 'calculator') ?? page, name = (p) => p.title.replace(' | MortaMe', '')
     if (page === calculator) {
         return {
             '@context': 'https://schema.org',
@@ -24,7 +27,7 @@ function structuredData(page) {
             name: 'MortaMe',
             url: SITE + page.path,
             description: page.description,
-            inLanguage: `${page.lang}-BE`,
+            inLanguage: locale(page),
             applicationCategory: 'FinanceApplication',
             operatingSystem: 'Any',
             offers: { '@type': 'Offer', price: 0, priceCurrency: 'EUR' },
@@ -44,11 +47,11 @@ function head(page) {
         `<title>${title}</title>`,
         `<meta name="description" content="${description}">`,
         `<link rel="canonical" href="${url}">`,
-        ...(alternates.length > 1 ? alternates.map((p) => `<link rel="alternate" hreflang="${p.lang}-BE" href="${SITE}${p.path}">`) : []),
-        ...(alternates.length > 1 ? [`<link rel="alternate" hreflang="x-default" href="${SITE}${pageFor(page.id, 'en').path}">`] : []),
+        ...(alternates.length > 1 ? alternates.map((p) => `<link rel="alternate" hreflang="${locale(p)}" href="${SITE}${p.path}">`) : []),
+        ...(alternates.length > 1 ? [`<link rel="alternate" hreflang="x-default" href="${SITE}${alternates.find((p) => p.lang === 'en').path}">`] : []),
         '<meta property="og:type" content="website">',
         '<meta property="og:site_name" content="MortaMe">',
-        `<meta property="og:locale" content="${page.lang}_BE">`,
+        `<meta property="og:locale" content="${locale(page).replace('-', '_')}">`,
         `<meta property="og:url" content="${url}">`,
         `<meta property="og:title" content="${title}">`,
         `<meta property="og:description" content="${description}">`,

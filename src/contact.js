@@ -59,4 +59,23 @@ export const contactTexts = {
             other: 'Votre message n’a pas été envoyé. Il est toujours ici\u00a0: réessayez plus tard.',
         },
     },
+    de: {
+        heading: 'Kontakt',
+        intro: 'Stimmt eine Zahl oder ein Satz nicht? Haben Sie eine Frage oder eine Idee? Schreiben Sie mir: Ich betreibe diese Website.',
+        message: 'Ihre Nachricht',
+        hint: 'Stimmt eine Zahl nicht? Schreiben Sie mir, was Sie eingegeben haben und was Ihre Bank oder Ihr Notar angibt.',
+        name: 'Ihr Name (freiwillig)',
+        email: 'Ihre E-Mail-Adresse (freiwillig)',
+        emailHint: 'Nur nötig, wenn Sie eine Antwort möchten.',
+        send: 'Nachricht senden',
+        sending: 'Wird gesendet…',
+        sent: 'Vielen Dank. Ihre Nachricht ist auf dem Weg zu mir.',
+        another: 'Noch eine Nachricht schreiben',
+        privacy: 'Ihre Nachricht wird mir per E-Mail geschickt, mit der Seite, von der Sie kamen. Diese Website speichert sie nicht.',
+        errors: {
+            email: 'Diese E-Mail-Adresse scheint nicht zu stimmen. Bitte prüfen Sie sie.',
+            limit: 'Sie haben in kurzer Zeit mehrere Nachrichten gesendet. Warten Sie eine Minute und versuchen Sie es erneut.',
+            other: 'Ihre Nachricht wurde nicht gesendet. Sie steht noch hier. Bitte versuchen Sie es später erneut.',
+        },
+    },
 }

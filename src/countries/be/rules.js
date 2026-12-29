@@ -16,7 +16,7 @@ export const BE_RULES = {
             ],
             // Reduction for a modest home. Price caps include charges paid by the buyer.
             modest: {
-                source: 'https://www.notaire.be/calculateurs',
+                source: 'https://codex.opendata.api.vlaanderen.be/api/WetgevingArtikelVersie/1521176',
                 reduction: 1867,
                 maxPrice: 220000,
                 maxPriceCoreCity: 240000,
@@ -47,6 +47,7 @@ export const BE_RULES = {
     // Notary fee scales G, Gbis, J and Jbis: a fixed part, then a percentage per slice.
     // The "own" scales apply to an only own home.
     notaryFees: {
+        // These fees follow the price index every two years. The next change is on 1 January 2028 (data/be/sources.json has a reminder).
         source: 'https://www.notaire.be/sites/default/files/files/2026-07/20260630%20-%20Tariefbesluit%20geconsolideerde%20versie%20FR.pdf',
         from: '2026-01-01',
         sliceWidths: [7500, 10000, 12500, 15495, 18595, 186005, 249905, Infinity],
@@ -80,6 +81,9 @@ export const BE_RULES = {
         maxMonthsOfInterest: 3,
     },
 }
+
+/** At most three months of interest on what is repaid early. */
+export const earlyRepaymentFee = ({ balance, monthlyRate }) => cents(balance * monthlyRate * BE_RULES.earlyRepayment.maxMonthsOfInterest)
 
 const cents = (v) => Math.round((v + Number.EPSILON) * 100) / 100
 

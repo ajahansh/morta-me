@@ -11,7 +11,7 @@ export const decode = (s) => s
 const clean = (s) => decode(s).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()
 
 const MONTHS = [
-    ['jan'], ['feb', 'fév', 'fev'], ['mar', 'mrt', 'maa'], ['apr', 'avr'], ['may', 'mei', 'mai'], ['jun', 'juin'],
+    ['jan'], ['feb', 'fév', 'fev'], ['mar', 'mrt', 'maa', 'mär', 'mrz'], ['apr', 'avr'], ['may', 'mei', 'mai'], ['jun', 'juin'],
     ['jul', 'juil'], ['aug', 'aoû', 'aou'], ['sep'], ['oct', 'okt'], ['nov'], ['dec', 'déc'],
 ]
 
@@ -53,6 +53,7 @@ export function parseNotary(html, base) {
 const TOPICS = {
     en: /mortgage|home loan|hous(e|ing)\b|real estate|property (price|market|tax)|registration dut|interest rate|monetary policy|home ?buy/i,
     nl: /hypothe|woonkredi|woonlening|registratie(recht|belasting)|verkooprecht|woning|vastgoed|\bhuis\b|huizen|notariskosten|notarisfactuur|rentetarie|hypotheekrente|monetair|compromis|\bkop(en|er|ers)\b/i,
+    de: /hypothe|immobili|baufinanz|bauzins|wohnkredit|wohnungs?(kauf|bau|markt|preis)|haus(kauf|preis)|registrierungsgebühr|grunderwerbsteuer|notarkosten|leitzins|geldpolitik/i,
     fr: /hypoth|crédits? (logement|immobilier)|prêts? (logement|immobilier)|droits? d[’']enregistrement|immobili|\blogements?\b|habitation|\bmaisons?\b|frais de notaire|taux d[’']intérêt|politique monétaire|compromis de vente|\bachet(er|eurs?)\b/i,
 }
 

@@ -1,0 +1,41 @@
+# Adding a country
+
+Country and language are separate. Every country is written in Dutch, French, English and German, at `/<country>/<language>/<slug>/`. Never let one decide the other: a Dutch speaker can read about any country.
+
+Belgium (`src/countries/be/`, `data/be/`) is the example to copy. Below, `xx` is the new country.
+
+## Files
+
+| File | What it holds |
+|---|---|
+| `src/countries/xx/rules.js` | Rates and fees as plain data, each with a source and the date it applies from, and the functions that use them. |
+| `src/countries/xx/costs.js` | `useCosts(price, loan)`: the country's own inputs and sums. |
+| `src/countries/xx/CostInputs.vue` | Shows those inputs. |
+| `src/countries/xx/texts.js` | Calculator texts per language. They are added to `src/i18n.js` and may replace a text there. |
+| `src/countries/xx/guides.js` | The guides per language. Take amounts from `rules.js`, so they cannot differ from the calculator. |
+| `src/countries/xx/pages.js` | Slug, title and description of each page per language. `calculator`, `news` and `contact` are required, plus one page per guide. |
+| `src/countries/xx/index.js` | Puts it all together (see below). |
+| `data/xx/*.json` | `sources.json` and `announcements.json` are written by hand. The weekly check writes `news.json`, `checks.json` and `rule-texts.json`; start those as in `data/be/`, but empty. |
+| `test/xx.test.js` | Known results from an official calculator or an anonymous bank offer, to the cent. |
+
+Files that the tests read (`rules`, `texts`, `guides`, `pages`) need `.js` in their imports. They cannot import `.vue` or `.json` files.
+
+## What `index.js` exports
+
+- `checkedOn`: the day a person last checked the rules.
+- `start`: the first values (`price`, `loan`, `years`, `rate`, `adminFee`, `sellingCosts`).
+- `monthlyRate(annualRate, rounding)`: the monthly rate as a fraction. Belgium uses the equivalent rate; many countries use the yearly rate divided by 12.
+- `askRounding`: `true` shows the choice between two ways to round. It then needs the text `roundingHint`.
+- `maxLoanShare`: the end of the loan slider, as a share of the price. The default is 1.
+- `earlyRepaymentFee({ balance, monthlyRate, annualRate, years })`: the fee in euros when the loan is repaid after `years`.
+- `useCosts(price, loan)`: gets two computed numbers and returns `reactive({ tax, fees, … })`. The calculator reads only `tax` and `fees` (all deeds, without the bank's admin fee). The rest is for `CostInputs.vue`.
+- `CostInputs`: gets `costs`, `t` and `lang`. Put its `<slot />` where the selling costs belong.
+- `texts`, `guides` and `news`, as in `be/index.js`.
+
+## Steps
+
+1. Add the files. In `src/countries/index.js`, add `pages` and `load` to the country and keep `live: false`.
+2. `VITE_PREVIEW=1 npm run dev` shows the country. The live site does not. The weekly check already follows its sources, and `npm test` already checks its texts.
+3. When the numbers are right, set `live: true`. With a second live country, `/` becomes a page where visitors choose a country and a language, and `/be/en/` keeps the Belgian calculator.
+
+If the law of a country needs something that is not listed here, extend the calculator for every country. Do not test for a country's name in shared files.
