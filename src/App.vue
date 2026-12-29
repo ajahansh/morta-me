@@ -43,6 +43,8 @@ const rentSaved = ref(0)
 
 const num = (v) => Number(v) || 0
 const maxLoanShare = country.maxLoanShare ?? 1
+// In some countries the choice only changes the monthly rate, not how the payment is rounded.
+const paymentRounding = computed(() => country.roundsPayment === false ? 'exact' : rounding.value)
 
 // Taxes and deeds differ in every country, so the country brings its own inputs and its own sums.
 const costs = country.useCosts(computed(() => num(propertyPrice.value)), computed(() => num(loanAmount.value)))
@@ -60,8 +62,8 @@ watch(durationYears, (years) => { if (saleYear.value > years) saleYear.value = y
 // --- MATH & FINANCIALS ---
 const totalMonths = computed(() => durationYears.value * 12)
 const monthlyRate = computed(() => country.monthlyRate(num(annualRate.value), rounding.value))
-const table = computed(() => repaymentTable(num(loanAmount.value), monthlyRate.value, totalMonths.value, rounding.value))
-const monthlyPayment = computed(() => instalment(num(loanAmount.value), monthlyRate.value, totalMonths.value, rounding.value))
+const table = computed(() => repaymentTable(num(loanAmount.value), monthlyRate.value, totalMonths.value, paymentRounding.value))
+const monthlyPayment = computed(() => instalment(num(loanAmount.value), monthlyRate.value, totalMonths.value, paymentRounding.value))
 const totalInterestPaid = computed(() => table.value.at(-1)?.interestSoFar ?? 0)
 const firstInterest = computed(() => table.value[0]?.interest ?? 0)
 const firstCapital = computed(() => table.value[0]?.capital ?? 0)
@@ -75,7 +77,7 @@ const totalUpfront = computed(() => upfrontDeposit.value + buyingCosts.value)
 const breakEvenAt = (years) => breakEven({
   price: num(propertyPrice.value),
   buyingCosts: buyingCosts.value,
-  sellingCosts: num(sellingCosts.value),
+  sellingCosts: num(sellingCosts.value) + (costs.dueOnSale?.(years) ?? 0),
   table: table.value,
   penaltyOn: (balance) => country.earlyRepaymentFee({ balance, monthlyRate: monthlyRate.value, annualRate: num(annualRate.value), years }),
   years,

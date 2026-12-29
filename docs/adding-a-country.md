@@ -25,10 +25,10 @@ Files that the tests read (`rules`, `texts`, `guides`, `pages`) need `.js` in th
 - `checkedOn`: the day a person last checked the rules.
 - `start`: the first values (`price`, `loan`, `years`, `rate`, `adminFee`, `sellingCosts`).
 - `monthlyRate(annualRate, rounding)`: the monthly rate as a fraction. Belgium uses the equivalent rate; many countries use the yearly rate divided by 12.
-- `askRounding`: `true` shows the choice between two ways to round. It then needs the text `roundingHint`.
+- `askRounding`: `true` shows the choice between two ways to round. It then needs the text `roundingHint`. If the choice only changes the monthly rate, set `roundsPayment: false` and replace the texts `rounding`, `exact` and `rounded`, as Luxembourg does.
 - `maxLoanShare`: the end of the loan slider, as a share of the price. The default is 1.
 - `earlyRepaymentFee({ balance, monthlyRate, annualRate, years })`: the fee in euros when the loan is repaid after `years`.
-- `useCosts(price, loan)`: gets two computed numbers and returns `reactive({ tax, fees, … })`. The calculator reads only `tax` and `fees` (all deeds, without the bank's admin fee). The rest is for `CostInputs.vue`.
+- `useCosts(price, loan)`: gets two computed numbers and returns `reactive({ tax, fees, … })`. The calculator reads `tax` and `fees` (all deeds, without the bank's admin fee), and `dueOnSale(years)` if the country has it: euros to pay back when the home is sold after `years`, such as a tax credit. The rest is for `CostInputs.vue`.
 - `CostInputs`: gets `costs`, `t` and `lang`. Put its `<slot />` where the selling costs belong.
 - `texts`, `guides` and `news`, as in `be/index.js`.
 

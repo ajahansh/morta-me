@@ -1,0 +1,36 @@
+{
+    "rules": {
+        "tax-credit": {
+            "lastOk": "2026-12-29"
+        },
+        "mortgage-duty": {
+            "lastOk": "2026-12-29"
+        },
+        "vat": {
+            "lastOk": "2026-12-29"
+        },
+        "early-repayment": {
+            "lastOk": "2026-12-29"
+        },
+        "interest-deduction": {
+            "lastOk": "2026-12-29"
+        },
+        "gain-tax": {
+            "lastOk": "2026-12-29"
+        },
+        "interest-subsidy": {
+            "lastOk": "2026-12-29"
+        }
+    },
+    "news": {
+        "logement-fr": {
+            "lastOk": "2026-12-29"
+        },
+        "gouvernement-fr": {
+            "lastOk": "2026-12-29"
+        },
+        "aed-fr": {
+            "lastOk": "2026-12-29"
+        }
+    }
+}

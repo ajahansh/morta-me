@@ -1,9 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { instalment } from '../src/logic/mortgage.js'
+import { guides } from '../src/countries/lu/guides.js'
+import { instalment } from '../src/mortgage.js'
 import {
     purchaseDuties, notaryFee, purchaseDeedCosts, mortgageDeedCosts, mortgageReleaseMaximum,
-    luxembourgMonthlyRate, earlyRepaymentMaximum, deductibleInterest,
+    luxembourgMonthlyRate, earlyRepaymentFee, earlyRepaymentIsCapped, creditToRepay, deductibleInterest,
 } from '../src/countries/lu/rules.js'
 
 test('duties are 7%, less €45,000 per buyer, with a €100 minimum', () => {
@@ -46,11 +47,18 @@ test('instalments match the examples published by two Luxembourg banks', () => {
     assert.ok(848.97 - bil < 1.5)
 })
 
-test('early repayment is capped at 6 months of interest on the first €450,000', () => {
-    const rate = luxembourgMonthlyRate(3)
-    assert.deepEqual(earlyRepaymentMaximum(400000, rate, { yearsLivedIn: 5 }), { amount: 6000, capped: true })
-    assert.deepEqual(earlyRepaymentMaximum(500000, rate, { yearsLivedIn: 5 }), { amount: 6750, capped: false })
-    assert.deepEqual(earlyRepaymentMaximum(400000, rate, { yearsLivedIn: 1 }), { amount: null, capped: false })
+test('early repayment counts 6 months of interest, and says when the law sets no cap', () => {
+    const monthlyRate = luxembourgMonthlyRate(3)
+    assert.equal(earlyRepaymentFee({ balance: 400000, monthlyRate }), 6000)
+    assert.equal(earlyRepaymentFee({ balance: 0, monthlyRate }), 0)
+    assert.equal(earlyRepaymentIsCapped({ balance: 450000, years: 2 }), true)
+    assert.equal(earlyRepaymentIsCapped({ balance: 450001, years: 2 }), false)
+    assert.equal(earlyRepaymentIsCapped({ balance: 400000, years: 1 }), false)
+})
+
+test('the tax credit is paid back on a sale within 2 years', () => {
+    assert.equal(creditToRepay(45000, 1), 45000)
+    assert.equal(creditToRepay(45000, 2), 0)
 })
 
 test('interest deduction steps down over the years', () => {
@@ -60,4 +68,16 @@ test('interest deduction steps down over the years', () => {
     assert.equal(deductibleInterest(15000, 6), 3000)
     assert.equal(deductibleInterest(15000, 10), 3000)
     assert.equal(deductibleInterest(15000, 11, 4), 8000)
+})
+
+test('the guides show the amounts of the calculator', () => {
+    const rows = guides.duties.en().sections[0].table.rows
+    assert.deepEqual(rows[1], ['€700.000', '€49.000', '€4.000', '€100'])
+    assert.deepEqual(rows[4], ['€1.500.000', '€105.000', '€60.000', '€15.000'])
+    const deduction = guides.support.en().sections[0].table.rows
+    assert.deepEqual(deduction, [['Years 1 and 2', 'All', 'All', 'All'], ['Years 3 to 6', '€4.000', '€8.000', '€16.000'], ['Years 7 to 11', '€3.000', '€6.000', '€12.000'], ['From year 12', '€2.000', '€4.000', '€8.000']])
+    // Selling after 1 year includes the credit of 45,000 that must be paid back; after 2 years it does not.
+    const amount = (text) => Number(text.replace(/[^\d]/g, ''))
+    const sale = guides.selling.en().sections[0].table.rows
+    assert.ok(amount(sale[0][2]) - amount(sale[1][2]) > 45000)
 })

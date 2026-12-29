@@ -9,6 +9,7 @@ Morta.me is a high-performance, single-page application (SPA) built with **Vue 3
 Unlike generic calculators, Morta.me is built to handle the specificities of European mortgage markets.
 - **Belgian Compliance:** Built-in logic for the **3-month interest penalty** (wederbeleggingsvergoeding) capped by law.
 - **Regional Taxes:** Flanders (2%, or 3% for sales agreements from 1 January 2027), Wallonia (3%) and Brussels (first €200,000 exempt), plus the standard rates. All rates, sources and start dates are in `src/countries/be/rules.js`.
+- **Luxembourg:** 7% purchase tax less the €45,000 credit per buyer (Bëllegen Akt), and the legal notary fee table. Rates, sources and start dates are in `src/countries/lu/rules.js`.
 - **Privacy First:** 100% client-side. No data ever leaves your browser. No authentication, no cookies, no tracking.
 
 ## 🚀 Getting Started

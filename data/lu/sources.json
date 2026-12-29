@@ -1,0 +1,118 @@
+{
+    "rules": [
+        {
+            "id": "tax-credit",
+            "kind": "page",
+            "official": true,
+            "url": "https://guichet.public.lu/fr/citoyens/fiscalite/immobilier/achat-vente-donation/credit-impot-actes-notaries.html",
+            "source": "Guichet.lu",
+            "label": {
+                "en": "Purchase tax and tax credit (Bëllegen Akt)",
+                "nl": "Belasting bij aankoop en belastingkrediet (Bëllegen Akt)",
+                "fr": "Droits à l’achat et crédit d’impôt (Bëllegen Akt)",
+                "de": "Gebühren beim Kauf und Steuergutschrift (Bëllegen Akt)"
+            }
+        },
+        {
+            "id": "mortgage-duty",
+            "kind": "page",
+            "official": true,
+            "url": "https://pfi.public.lu/fr/citoyen/hypotheques.html",
+            "source": "AED",
+            "label": {
+                "en": "Duty for registering a mortgage",
+                "nl": "Belasting op de inschrijving van een hypotheek",
+                "fr": "Droit d’inscription d’une hypothèque",
+                "de": "Gebühr für die Eintragung einer Hypothek"
+            }
+        },
+        {
+            "id": "vat",
+            "kind": "page",
+            "official": true,
+            "url": "https://pfi.public.lu/fr/professionnel/tva/logement.html",
+            "source": "AED",
+            "label": {
+                "en": "VAT rates for homes and notary fees",
+                "nl": "Btw-tarieven voor woningen en notariskosten",
+                "fr": "Taux de TVA pour le logement et les honoraires du notaire",
+                "de": "MwSt.-Sätze für Wohnungen und Notarkosten"
+            }
+        },
+        {
+            "id": "early-repayment",
+            "kind": "page",
+            "official": true,
+            "url": "https://www.cssf.lu/fr/contrats-credit-immobilier/",
+            "source": "CSSF",
+            "label": {
+                "en": "Fee for early repayment",
+                "nl": "Vergoeding voor vervroegde terugbetaling",
+                "fr": "Indemnité de remboursement anticipé",
+                "de": "Entschädigung für vorzeitige Rückzahlung"
+            }
+        },
+        {
+            "id": "interest-deduction",
+            "kind": "page",
+            "official": true,
+            "url": "https://impotsdirects.public.lu/fr/az/h/habit_pers.html",
+            "source": "ACD",
+            "label": {
+                "en": "Tax deduction of mortgage interest",
+                "nl": "Aftrek van hypotheekrente",
+                "fr": "Déduction des intérêts du prêt",
+                "de": "Steuerabzug der Hypothekenzinsen"
+            }
+        },
+        {
+            "id": "gain-tax",
+            "kind": "page",
+            "official": true,
+            "url": "https://impotsdirects.public.lu/fr/az/v/vente_immeuble.html",
+            "source": "ACD",
+            "label": {
+                "en": "Tax on the profit of a sale",
+                "nl": "Belasting op de winst bij verkoop",
+                "fr": "Impôt sur la plus-value",
+                "de": "Steuer auf den Verkaufsgewinn"
+            }
+        },
+        {
+            "id": "interest-subsidy",
+            "kind": "page",
+            "official": true,
+            "url": "https://guichet.public.lu/fr/citoyens/aides/logement-construction/aides-interet/subvention-interet.html",
+            "source": "Guichet.lu",
+            "label": {
+                "en": "Interest subsidy from the State",
+                "nl": "Rentesubsidie van de staat",
+                "fr": "Subvention d’intérêt de l’État",
+                "de": "Zinssubvention des Staates"
+            }
+        }
+    ],
+    "news": [
+        {
+            "id": "logement-fr",
+            "kind": "rss",
+            "lang": "fr",
+            "name": "Ministère du Logement",
+            "url": "https://logement.public.lu/fr/actualites.rss"
+        },
+        {
+            "id": "gouvernement-fr",
+            "kind": "rss",
+            "lang": "fr",
+            "name": "Gouvernement.lu",
+            "url": "https://gouvernement.lu/fr/actualites/toutes_actualites.rss"
+        },
+        {
+            "id": "aed-fr",
+            "kind": "rss",
+            "lang": "fr",
+            "name": "AED",
+            "url": "https://pfi.public.lu/fr/actualites.rss"
+        }
+    ]
+}

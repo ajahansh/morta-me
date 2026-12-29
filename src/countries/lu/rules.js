@@ -23,6 +23,7 @@ export const LU_RULES = {
         from: '2026-07-16',
         perBuyer: 45000,
         minimumDuty: 100,
+        minYearsLivedIn: 2,
     },
 
     // Fee scales 5 (loan) and 7 (sale) of the regulation of 24 July 1971, as replaced on 9 October 1984.
@@ -122,15 +123,17 @@ export function luxembourgMonthlyRate(annualRate, method = 'twelfth') {
     return method === 'equivalent' ? Math.pow(1 + annualRate / 100, 1 / 12) - 1 : annualRate / 1200
 }
 
-// Highest indemnity the law allows. `capped` is false when part or all of the repayment has no
-// fixed cap; there the bank may charge up to its financial loss, which cannot be known in advance.
-export function earlyRepaymentMaximum(balance, monthlyRate, { yearsLivedIn = 0 } = {}) {
-    const { maxMonthsOfInterest, cappedAmount, minYearsLivedIn } = LU_RULES.earlyRepayment
-    if (!(balance > 0)) return { amount: 0, capped: true }
-    if (yearsLivedIn < minYearsLivedIn) return { amount: null, capped: false }
-    const amount = cents(Math.min(balance, cappedAmount) * monthlyRate * maxMonthsOfInterest)
-    return { amount, capped: balance <= cappedAmount }
-}
+// Early repayment: the highest fee the law allows for an own home, six months of interest.
+// The law sets no fixed amount for what is repaid above €450,000, nor in the first two years of living there.
+// The fee then depends on the bank's loss, which nobody can know in advance, so we count six months there too.
+export const earlyRepaymentFee = ({ balance, monthlyRate }) =>
+    (balance > 0 ? cents(balance * monthlyRate * LU_RULES.earlyRepayment.maxMonthsOfInterest) : 0)
+
+export const earlyRepaymentIsCapped = ({ balance, years }) =>
+    balance <= LU_RULES.earlyRepayment.cappedAmount && years >= LU_RULES.earlyRepayment.minYearsLivedIn
+
+// Selling within two years means paying the tax credit back. Legal interest comes on top and is not counted.
+export const creditToRepay = (credit, years) => (years < LU_RULES.taxCredit.minYearsLivedIn ? credit : 0)
 
 export function deductibleInterest(interestPaid, year, householdMembers = 1) {
     const { cap } = LU_RULES.interestDeduction.caps.filter((c) => c.fromYear <= year).at(-1)
