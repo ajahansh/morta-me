@@ -1,0 +1,35 @@
+[
+    {
+        "date": "2027-01-01",
+        "url": "https://www.rijksoverheid.nl/themas/belastingen-uitkeringen-en-toeslagen/belastingplan/plan-kabinet-voor-verlagen-overdrachtsbelasting-voor-woning-die-koper-niet-zelf-bewoont",
+        "source": "Rijksoverheid",
+        "title": {
+            "en": "Transfer tax on a home you will not live in falls from 8% to 7%",
+            "nl": "De overdrachtsbelasting voor een woning waar je niet zelf gaat wonen, daalt van 8% naar 7%",
+            "fr": "Les droits de mutation pour un logement que vous n’habiterez pas passent de 8 % à 7 %",
+            "de": "Die Grunderwerbsteuer für eine nicht selbst bewohnte Wohnung sinkt von 8 % auf 7 %"
+        }
+    },
+    {
+        "date": "2027-01-01",
+        "url": "https://www.rijksoverheid.nl/vraag-en-antwoord/huis-kopen/vrijstelling-overdrachtsbelasting",
+        "source": "Rijksoverheid",
+        "title": {
+            "en": "Buyers under 35 pay no transfer tax on a home of up to €615,000 (was €555,000)",
+            "nl": "Kopers onder de 35 betalen geen overdrachtsbelasting voor een woning tot en met € 615.000 (was € 555.000)",
+            "fr": "Les acheteurs de moins de 35 ans ne paient pas de droits de mutation jusqu’à 615 000 € (avant : 555 000 €)",
+            "de": "Käufer unter 35 zahlen bis 615.000 € keine Grunderwerbsteuer (vorher 555.000 €)"
+        }
+    },
+    {
+        "date": "2027-01-01",
+        "url": "https://www.nhg.nl/nhg-actueel/nhg-grens-in-2027-naar-500000-euro/",
+        "source": "NHG",
+        "title": {
+            "en": "The limit for the National Mortgage Guarantee rises from €470,000 to €500,000",
+            "nl": "De NHG-grens stijgt van € 470.000 naar € 500.000",
+            "fr": "La limite de la garantie nationale NHG passe de 470 000 € à 500 000 €",
+            "de": "Die Grenze der nationalen Garantie NHG steigt von 470.000 € auf 500.000 €"
+        }
+    }
+]
