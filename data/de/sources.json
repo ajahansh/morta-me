@@ -1,0 +1,123 @@
+{
+    "rules": [
+        {
+            "id": "transfer-tax",
+            "kind": "page",
+            "official": false,
+            "url": "https://www.finanztip.de/grunderwerbsteuer/",
+            "source": "Finanztip",
+            "only": "steuers[aä]tz|erhöht|gesenkt|angehoben|pro kind|freibetrag|beweglichen",
+            "label": {
+                "en": "Transfer tax in the 16 states",
+                "nl": "Overdrachtsbelasting in de 16 deelstaten",
+                "fr": "Taxe d’achat dans les 16 Länder",
+                "de": "Grunderwerbsteuer in den 16 Ländern"
+            }
+        },
+        {
+            "id": "family-loan",
+            "kind": "page",
+            "official": true,
+            "url": "https://www.kfw.de/308",
+            "source": "KfW",
+            "label": {
+                "en": "KfW loan for families (308)",
+                "nl": "KfW-lening voor gezinnen (308)",
+                "fr": "Prêt KfW pour les familles (308)",
+                "de": "Jung kauft Alt (KfW 308)"
+            }
+        },
+        {
+            "id": "owner-loan",
+            "kind": "page",
+            "official": true,
+            "url": "https://www.kfw.de/124",
+            "source": "KfW",
+            "label": {
+                "en": "KfW loan for home owners (124)",
+                "nl": "KfW-lening voor eigenaars (124)",
+                "fr": "Prêt KfW pour les propriétaires (124)",
+                "de": "Wohneigentumsprogramm (KfW 124)"
+            }
+        },
+        {
+            "id": "early-repayment",
+            "kind": "page",
+            "official": false,
+            "url": "https://www.verbraucherzentrale.de/wissen/geld-versicherungen/bau-und-immobilienfinanzierung/baufinanzierung-vorzeitig-abloesen-ohne-extrakosten-aus-dem-baukredit-12773",
+            "source": "Verbraucherzentrale",
+            "only": "kündigen|zinsbindung|10-jahres-frist|prozent",
+            "label": {
+                "en": "Early repayment charge",
+                "nl": "Vergoeding voor vervroegde terugbetaling",
+                "fr": "Indemnité de remboursement anticipé",
+                "de": "Vorfälligkeitsentschädigung"
+            }
+        },
+        {
+            "id": "gain-tax",
+            "kind": "page",
+            "official": false,
+            "url": "https://www.finanztip.de/spekulationssteuer/",
+            "source": "Finanztip",
+            "only": "frist|freigrenze|unter 1\\.000|vorangegangenen|§ 23",
+            "label": {
+                "en": "Tax on the profit of a sale",
+                "nl": "Belasting op de winst bij verkoop",
+                "fr": "Impôt sur la plus-value",
+                "de": "Spekulationssteuer"
+            }
+        }
+    ],
+    "news": [
+        {
+            "id": "destatis-de",
+            "kind": "rss",
+            "lang": "de",
+            "name": "Destatis",
+            "url": "https://www.destatis.de/SiteGlobals/Functions/RSSFeed/DE/RSSNewsfeed/Aktuell.xml"
+        },
+        {
+            "id": "bundesbank-de",
+            "kind": "rss",
+            "lang": "de",
+            "name": "Bundesbank",
+            "url": "https://www.bundesbank.de/service/rss/de/633288/feed.rss"
+        },
+        {
+            "id": "bmwsb-de",
+            "kind": "rss",
+            "lang": "de",
+            "name": "Bundesministerium für Wohnen",
+            "url": "https://www.bmwsb.bund.de/DE/tools-services/rssfeed/_functions/rssnewsfeed.xml"
+        },
+        {
+            "id": "vzbv-de",
+            "kind": "rss",
+            "lang": "de",
+            "name": "Verbraucherzentrale Bundesverband",
+            "url": "https://www.vzbv.de/rss.xml"
+        },
+        {
+            "id": "haufe-de",
+            "kind": "rss",
+            "lang": "de",
+            "name": "Haufe",
+            "url": "https://www.haufe.de/xml/rss_129130.xml"
+        }
+    ],
+    "reminders": [
+        {
+            "id": "tax-2027",
+            "from": "2027-02-01",
+            "title": "German rules that could have changed at the start of 2027",
+            "text": "1. Income tax reform (Einkommensteuerreformgesetz 2027): not adopted on 29 December 2026. Check that the ten-year limit in § 23 EStG is unchanged. 2. Transfer tax: the parliament of North Rhine-Westphalia is discussing 5% instead of 6.5% (Drucksache 18/21628). Update `states` in src/countries/de/rules.js and the \"costs\" guide if a state decides. 3. KfW: the government plans to merge the family programmes in 2027. Check the \"support\" guide. 4. Laws that the weekly check does not read, on gesetze-im-internet.de: GNotKG § 34 and annexes 1 and 2 (notary), BGB §§ 489, 502, 656c and EStG § 23."
+        },
+        {
+            "id": "yields-2027-q2",
+            "from": "2027-03-29",
+            "title": "Update the German mortgage bond yields and the example rate",
+            "text": "The estimate of the early repayment charge uses yields of 28 December 2026. Update `bondYields` in src/countries/de/rules.js with the newest values of the Bundesbank (series in the comment there), and the date in the \"selling\" guide. Also check the example rate in src/countries/de/guides.js. Then move this reminder in data/de/sources.json to the next quarter, with a new id."
+        }
+    ]
+}

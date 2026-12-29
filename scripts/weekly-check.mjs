@@ -42,7 +42,10 @@ async function get(url) {
 }
 
 async function readRule(rule) {
-    if (rule.kind === 'page') return pageFacts(await (await get(rule.url)).text())
+    if (rule.kind === 'page') {
+        const only = new RegExp(rule.only ?? '', 'i') // Leaves out advertising and examples on pages that also hold those.
+        return pageFacts(await (await get(rule.url)).text()).filter((line) => only.test(line))
+    }
     const { ResultatenLijst: list } = await (await get(`${CODEX}/WetgevingArtikel/${rule.article}/Versies`)).json()
     const current = list.filter((v) => !v.EindDatum || v.EindDatum.slice(0, 10) >= today)
     const versions = []

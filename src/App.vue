@@ -33,7 +33,6 @@ const formatDec = (v) => euroCents(v, lang)
 const { start } = country
 const propertyPrice = ref(start.price)
 const loanAmount = ref(start.loan)
-const durationYears = ref(start.years)
 const annualRate = ref(start.rate)
 const rounding = ref('exact')
 const linear = ref(false) // Only some countries offer this choice (askRepayment).
@@ -45,6 +44,9 @@ const rentSaved = ref(0)
 const num = (v) => Number(v) || 0
 const maxLoanShare = country.maxLoanShare ?? 1
 const maxYears = country.maxYears ?? 30
+// In some countries the rate is only fixed for a part of the loan. The country then brings its own loan inputs and its own table.
+const plan = country.useLoan?.(computed(() => num(loanAmount.value)), computed(() => num(annualRate.value)))
+const durationYears = plan ? computed(() => plan.years) : ref(start.years)
 // In some countries the choice only changes the monthly rate, not how the payment is rounded.
 const paymentRounding = computed(() => country.roundsPayment === false ? 'exact' : rounding.value)
 
@@ -53,6 +55,7 @@ const costs = country.useCosts(computed(() => num(propertyPrice.value)), compute
   rate: computed(() => num(annualRate.value)),
   years: durationYears,
   adminFee: computed(() => num(adminFees.value)),
+  plan,
 })
 
 // The loan keeps its share of the price when the price changes.
@@ -68,7 +71,7 @@ watch(durationYears, (years) => { if (saleYear.value > years) saleYear.value = y
 // --- MATH & FINANCIALS ---
 const totalMonths = computed(() => durationYears.value * 12)
 const monthlyRate = computed(() => country.monthlyRate(num(annualRate.value), rounding.value))
-const table = computed(() => repaymentTable(num(loanAmount.value), monthlyRate.value, totalMonths.value, paymentRounding.value, { linear: linear.value }))
+const table = computed(() => plan ? plan.table : repaymentTable(num(loanAmount.value), monthlyRate.value, totalMonths.value, paymentRounding.value, { linear: linear.value }))
 const monthlyPayment = computed(() => table.value[0]?.payment ?? 0) // The first one. It only changes over time for a linear loan.
 const totalInterestPaid = computed(() => table.value.at(-1)?.interestSoFar ?? 0)
 const firstInterest = computed(() => table.value[0]?.interest ?? 0)
@@ -95,7 +98,7 @@ const breakEvenAt = (years) => breakEven({
   buyingCosts: buyingCosts.value,
   sellingCosts: num(sellingCosts.value) + (costs.dueOnSale?.(years) ?? 0),
   table: table.value,
-  penaltyOn: (balance) => country.earlyRepaymentFee({ balance, monthlyRate: monthlyRate.value, annualRate: num(annualRate.value), years }),
+  penaltyOn: (balance) => country.earlyRepaymentFee({ balance, monthlyRate: monthlyRate.value, annualRate: num(annualRate.value), years, plan }),
   years,
   rentSaved: num(rentSaved.value),
   taxRelief: reliefUntil(years),
@@ -180,7 +183,8 @@ watch(
                       <input id="rate" type="number" step="0.001" v-model="annualRate">
                     </div>
                     
-                    <div class="input-cell col-span-2 sm:col-span-1">
+                    <component v-if="plan" :is="country.LoanInputs" :plan="plan" :t="t" :lang="lang" />
+                    <div v-else class="input-cell col-span-2 sm:col-span-1">
                       <div class="flex justify-between items-center mb-1">
                         <label for="duration">{{ t.duration }}</label>
                         <span class="text-sm font-black text-indigo-600">{{ t.years(durationYears) }}</span>
@@ -223,7 +227,7 @@ watch(
                     {{ t.regionalText }}
                   </div>
                 </h2>
-                <component :is="country.CostInputs" :costs="costs" :t="t" :lang="lang">
+                <component :is="country.CostInputs" :costs="costs" v-bind="plan ? { plan } : {}" :t="t" :lang="lang">
                   <div class="edit-cell"><label for="selling-costs">{{ t.sellingCosts }}</label><input id="selling-costs" type="number" v-model="sellingCosts"></div>
                 </component>
               </div>
@@ -251,8 +255,9 @@ watch(
               <span class="summary-label-indigo"><Calendar :size="16"/> {{ t.monthly }}</span>
               <p class="summary-value-dark">{{ formatDec(display.monthly) }}</p>
               <p class="summary-footer-dark">
-                {{ t.fixedRate(percent(num(annualRate) / 100, lang), totalMonths) }}
+                {{ t.fixedRate(percent(num(annualRate) / 100, lang), plan ? plan.fixedYears * 12 : totalMonths) }}
               </p>
+              <p v-if="plan" class="mt-3 text-sm font-bold text-indigo-600">{{ plan.balance > 0 ? t.afterFixed(t.years(plan.fixedYears), format(plan.balance), formatDec(plan.laterPayment)) : t.repaidInFixed(t.years(plan.years)) }}</p>
               <p v-if="costs.insurance > 0" class="mt-3 text-sm font-bold text-indigo-600">{{ t.withInsurance(formatDec(monthlyPayment + costs.insurance), formatDec(costs.insurance)) }}</p>
               <p v-if="taxRelief" class="mt-3 text-sm font-bold text-indigo-600">{{ t.netMonthly(format(netFirstYear)) }}</p>
               <p v-if="linear" class="hint mt-2">{{ t.lastPayment(formatDec(table.at(-1)?.payment ?? 0)) }}</p>

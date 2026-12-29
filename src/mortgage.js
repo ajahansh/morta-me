@@ -43,6 +43,43 @@ export function repaymentTable(loan, monthlyRate, months, rounding = 'exact', { 
     return rows
 }
 
+// Month-by-month table of a loan with a fixed rate for a limited time, as in Germany. In whole cents.
+// The payment is the first year's interest plus `startRepayment`, both in percent of the loan, divided by 12.
+// After `fixedMonths` the rest continues at `laterRate`, with a new payment that keeps the original end date.
+// `extra` is repaid at the end of each full year of the fixed period.
+export function fixedPeriodTable(loan, { rate, startRepayment, fixedMonths, laterRate, extra = 0 }) {
+    const start = Math.round((loan > 0 ? loan : 0) * 100)
+    const pay = Math.round(start * (rate + startRepayment) / 1200)
+    const monthly = rate / 1200
+    if (!start || !(startRepayment > 0)) return []
+    // The end date that the payment leads to when the rate never changes and nothing extra is repaid.
+    let months = 0
+    for (let balance = start; balance > 0; months++) balance -= pay - Math.round(balance * monthly)
+
+    const rows = []
+    let balance = start
+    let interestSoFar = 0
+    let payment = pay
+    for (let month = 1; month <= months && balance > 0; month++) {
+        const later = month > fixedMonths
+        if (month === fixedMonths + 1) payment = Math.round(instalment(balance / 100, laterRate / 1200, months - fixedMonths) * 100)
+        const interest = Math.round(balance * (later ? laterRate / 1200 : monthly))
+        const regular = month === months ? balance : Math.min(balance, payment - interest)
+        const added = !later && month % 12 === 0 ? Math.min(balance - regular, Math.round(extra * 100)) : 0
+        balance -= regular + added
+        interestSoFar += interest
+        rows.push({
+            month,
+            interest: interest / 100,
+            capital: (regular + added) / 100,
+            payment: (interest + regular + added) / 100,
+            balance: balance / 100,
+            interestSoFar: interestSoFar / 100,
+        })
+    }
+    return rows
+}
+
 // Sale price at which the owner gets back everything paid, when selling after `years`.
 // `penaltyOn` gives the early repayment fee for what is still owed at that moment.
 // `taxRelief` is the income tax saved until then, in countries where interest is deductible.

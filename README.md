@@ -12,6 +12,7 @@ Unlike generic calculators, Morta.me is built to handle the specificities of Eur
 - **Luxembourg:** 7% purchase tax less the €45,000 credit per buyer (Bëllegen Akt), and the legal notary fee table. Rates, sources and start dates are in `src/countries/lu/rules.js`.
 - **Netherlands:** transfer tax with the exemption for buyers under 35, the legal loan limit by income, National Mortgage Guarantee and the income tax relief on interest. Rates, sources and start dates are in `src/countries/nl/rules.js`. Dutch notaries set their own prices, so those are marked as estimates.
 - **France:** transfer tax by department, the legal notary fee table, guarantee or mortgage, loan insurance, the 35% debt limit, the legal maximum rate and the tax on a profit. Existing homes only. Rates, sources and start dates are in `src/countries/fr/rules.js`.
+- **Germany:** transfer tax of the 16 states, the legal fee table for notary and land registry, and the debt that is left when the fixed rate ends. Rates, sources and start dates are in `src/countries/de/rules.js`.
 - **Privacy First:** 100% client-side. No data ever leaves your browser. No authentication, no cookies, no tracking.
 
 ## 🚀 Getting Started
@@ -35,7 +36,7 @@ npm test
 
 ## 🌍 Countries and languages
 
-Country and language are separate choices. Belgium, Luxembourg, the Netherlands and France are live in Dutch, French, English and German. Germany follows. [Adding a country](docs/adding-a-country.md) explains the structure.
+Country and language are separate choices. Belgium, Luxembourg, the Netherlands, France and Germany are live in Dutch, French, English and German. [Adding a country](docs/adding-a-country.md) explains the structure.
 
 * `src/countries/<country>/` holds the rules, inputs, texts, guides and page list of one country.
 * `src/i18n.js`, `src/site-texts.js` and `src/contact.js` hold the texts that all countries share.

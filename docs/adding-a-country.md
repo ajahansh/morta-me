@@ -20,6 +20,8 @@ Belgium (`src/countries/be/`, `data/be/`) is the example to copy. Below, `xx` is
 
 Files that the tests read (`rules`, `texts`, `guides`, `pages`) need `.js` in their imports. They cannot import `.vue` or `.json` files.
 
+In `sources.json`, a rule on a page that also holds advertising or examples can have `only`: a pattern, so that the weekly check compares only the sentences that match.
+
 ## What `index.js` exports
 
 - `checkedOn`: the day a person last checked the rules.
@@ -31,6 +33,7 @@ Files that the tests read (`rules`, `texts`, `guides`, `pages`) need `.js` in th
 - `maxYears`: the end of the slider for the duration. The default is 30.
 - `earlyRepaymentFee({ balance, monthlyRate, annualRate, years })`: the fee in euros when the loan is repaid after `years`.
 - `useCosts(price, loan, { rate, years, adminFee })`: gets computed numbers and returns `reactive({ tax, fees, … })`. The calculator reads `tax` and `fees` (all deeds, without the bank's admin fee), and `dueOnSale(years)` if the country has it: euros to pay back when the home is sold after `years`, such as a tax credit, or a negative amount that the owner gets back. A country where interest lowers the income tax can add `taxRelief({ table, adminFee })`, which returns `{ perYear, once }` in euros, or null when there is no relief. It then needs the texts `netMonthly` and `reliefHint`. A country where banks ask for insurance on the loan can add `insurance`, in euros per month, with the text `withInsurance`. A country that taxes the profit on a sale can add `priceBeforeTax(needed, years, sellingCosts)`, which returns the sale price that leaves `needed` after that tax. The rest is for `CostInputs.vue`.
+- `useLoan(loan, rate)`: for a country where the rate is fixed for only a part of the loan, as in Germany. It returns `reactive({ table, years, fixedYears, balance, laterPayment, … })`: the repayment table (see `fixedPeriodTable` in `src/mortgage.js`), the years until it is repaid, and the debt and new payment after the fixed period. It then needs the component `LoanInputs`, which replaces the slider for the duration, and the texts `afterFixed` and `repaidInFixed`. `useCosts`, `CostInputs` and `earlyRepaymentFee` also get this `plan`.
 - `CostInputs`: gets `costs`, `t` and `lang`. Put its `<slot />` where the selling costs belong.
 - `texts`, `guides` and `news`, as in `be/index.js`.
 

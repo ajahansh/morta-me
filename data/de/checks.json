@@ -1,0 +1,36 @@
+{
+    "rules": {
+        "transfer-tax": {
+            "lastOk": "2026-12-29"
+        },
+        "family-loan": {
+            "lastOk": "2026-12-29"
+        },
+        "owner-loan": {
+            "lastOk": "2026-12-29"
+        },
+        "early-repayment": {
+            "lastOk": "2026-12-29"
+        },
+        "gain-tax": {
+            "lastOk": "2026-12-29"
+        }
+    },
+    "news": {
+        "destatis-de": {
+            "lastOk": "2026-12-29"
+        },
+        "bundesbank-de": {
+            "lastOk": "2026-12-29"
+        },
+        "bmwsb-de": {
+            "lastOk": "2026-12-29"
+        },
+        "vzbv-de": {
+            "lastOk": "2026-12-29"
+        },
+        "haufe-de": {
+            "lastOk": "2026-12-29"
+        }
+    }
+}
