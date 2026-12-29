@@ -4,7 +4,7 @@ import { instalment } from '../src/logic/mortgage.js'
 import {
     purchaseDuties, notaryFee, purchaseDeedCosts, mortgageDeedCosts, mortgageReleaseMaximum,
     luxembourgMonthlyRate, earlyRepaymentMaximum, deductibleInterest,
-} from '../src/logic/luxembourg.js'
+} from '../src/countries/lu/rules.js'
 
 test('duties are 7%, less €45,000 per buyer, with a €100 minimum', () => {
     assert.deepEqual(purchaseDuties(600000), { duties: 42000, credit: 41900, due: 100 })

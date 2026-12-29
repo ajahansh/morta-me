@@ -37,7 +37,7 @@ export const LU_RULES = {
         loan: { minimum: 2500, percent: [2.5, 1.75, 1, 0.5, 0.35, 0.25, 0.2, 0.05, 0.01] },
         // Highest fee for releasing the mortgage, for example when selling.
         releaseMaximum: 3000,
-        // Standard rate: https://pfi.public.lu/fr/professionnel/tva/taxe-valeur-ajoutee.html
+        // Standard rate: https://pfi.public.lu/fr/professionnel/tva/logement.html
         vat: 0.17,
     },
 
