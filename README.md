@@ -30,12 +30,6 @@ Access the app at http://localhost:5173
 npm test
 ```
 
-**Start the production stack:**
-
-```bash
-docker compose -f docker-compose.prod.yml up -d
-```
-
 ## 📄 Pages
 
 `src/pages.js` lists every page with its address, language, title and description. `npm run build` writes each one as finished HTML in `dist/`, with the sitemap, the language links and a 404 page. To add a translation, add an entry with the same `id` and another `lang`.
