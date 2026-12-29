@@ -10,7 +10,8 @@
             "label": {
                 "en": "Flanders: registration duty on an only own home",
                 "nl": "Vlaanderen: verkooprecht voor de enige eigen woning",
-                "fr": "Flandre : droits d’enregistrement pour l’habitation propre et unique"
+                "fr": "Flandre : droits d’enregistrement pour l’habitation propre et unique",
+                "de": "Flandern: Registrierungsgebühren für die einzige eigene Wohnung"
             }
         },
         {
@@ -23,7 +24,8 @@
             "label": {
                 "en": "Flanders: standard registration duty",
                 "nl": "Vlaanderen: gewoon tarief van het verkooprecht",
-                "fr": "Flandre : taux normal des droits d’enregistrement"
+                "fr": "Flandre : taux normal des droits d’enregistrement",
+                "de": "Flandern: normaler Satz der Registrierungsgebühren"
             }
         },
         {
@@ -35,7 +37,8 @@
             "label": {
                 "en": "Brussels: registration duty and abatement",
                 "nl": "Brussel: registratierechten en abattement",
-                "fr": "Bruxelles : droits d’enregistrement et abattement"
+                "fr": "Bruxelles : droits d’enregistrement et abattement",
+                "de": "Brüssel: Registrierungsgebühren und Freibetrag"
             }
         },
         {
@@ -47,7 +50,8 @@
             "label": {
                 "en": "Wallonia: registration duty",
                 "nl": "Wallonië: registratierechten",
-                "fr": "Wallonie : droits d’enregistrement"
+                "fr": "Wallonie : droits d’enregistrement",
+                "de": "Wallonie: Registrierungsgebühren"
             }
         },
         {
@@ -59,7 +63,8 @@
             "label": {
                 "en": "Belgium: indemnity for early repayment",
                 "nl": "België: wederbeleggingsvergoeding",
-                "fr": "Belgique : indemnité de remploi"
+                "fr": "Belgique : indemnité de remploi",
+                "de": "Belgien: Wiederanlageentschädigung"
             }
         }
     ],
@@ -71,6 +76,15 @@
         { "id": "nbb-fr", "kind": "rss", "lang": "fr", "name": "Banque nationale de Belgique", "url": "https://www.nbb.be/fr/news_rss.xml" },
         { "id": "fsma-en", "kind": "rss", "lang": "en", "name": "FSMA", "url": "https://www.fsma.be/en/news-articles/rss.xml" },
         { "id": "fsma-nl", "kind": "rss", "lang": "nl", "name": "FSMA", "url": "https://www.fsma.be/nl/news-articles/rss.xml" },
-        { "id": "fsma-fr", "kind": "rss", "lang": "fr", "name": "FSMA", "url": "https://www.fsma.be/fr/news-articles/rss.xml" }
+        { "id": "fsma-fr", "kind": "rss", "lang": "fr", "name": "FSMA", "url": "https://www.fsma.be/fr/news-articles/rss.xml" },
+        { "id": "brf-duties-de", "kind": "rss", "lang": "de", "name": "BRF Nachrichten", "url": "https://brf.be/?s=Registrierungsgeb%C3%BChren&feed=rss2" }
+    ],
+    "reminders": [
+        {
+            "id": "notary-index-2028",
+            "from": "2027-12-20",
+            "title": "Notary fees change on 1 January 2028",
+            "text": "Belgian notary fees follow the price index every two years, and the next change is on 1 January 2028. Update `notaryFees` and `deeds` in src/countries/be/rules.js from the new fee decree and the notary calculators, then remove this reminder from data/be/sources.json."
+        }
     ]
 }

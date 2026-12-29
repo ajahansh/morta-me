@@ -42,11 +42,12 @@ export function repaymentTable(loan, monthlyRate, months, rounding = 'exact') {
 }
 
 // Sale price at which the owner gets back everything paid, when selling after `years`.
-export function breakEven({ price, buyingCosts, sellingCosts, table, monthlyRate, years, penaltyMonths, rentSaved = 0 }) {
+// `penaltyOn` gives the early repayment fee for what is still owed at that moment.
+export function breakEven({ price, buyingCosts, sellingCosts, table, penaltyOn, years, rentSaved = 0 }) {
     const row = table[Math.min(years * 12, table.length) - 1]
     const balance = row?.balance ?? 0
     const interest = row?.interestSoFar ?? 0
-    const penalty = cents(balance * monthlyRate * penaltyMonths)
+    const penalty = penaltyOn(balance)
     const withoutInterest = cents(price + buyingCosts + sellingCosts + penalty)
     return {
         years,

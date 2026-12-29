@@ -1,9 +1,9 @@
 // The guides. Amounts in the tables and examples come from the calculator's own rules, so they cannot differ from it.
-// Rates and conditions in the sentences are written by hand: check them when a rule in belgium.js changes.
+// Rates and conditions in the sentences are written by hand: check them when a rule in rules.js changes.
 // test/texts.test.js fails when a new rate is missing from the text.
-import { BE_RULES, mortgageDeedCosts, purchaseDeedCosts, registrationDuty } from './logic/belgium.js'
-import { belgianMonthlyRate, breakEven, instalment, repaymentTable } from './logic/mortgage.js'
-import { euro, euroCents, percent } from './format.js'
+import { BE_RULES, earlyRepaymentFee, mortgageDeedCosts, purchaseDeedCosts, registrationDuty } from './rules.js'
+import { belgianMonthlyRate, breakEven, instalment, repaymentTable } from '../../mortgage.js'
+import { euro, euroCents, percent } from '../../format.js'
 
 const EXAMPLE = { price: 300000, loan: 270000, rate: 2.57, years: 20, date: '2027-01-01', adminFee: 350, sellingCosts: 1000 }
 
@@ -15,6 +15,7 @@ const REGIONS = {
     en: ['Flanders', 'Brussels', 'Wallonia'],
     nl: ['Vlaanderen', 'Brussel', 'Wallonië'],
     fr: ['Flandre', 'Bruxelles', 'Wallonie'],
+    de: ['Flandern', 'Brüssel', 'Wallonie'],
 }
 
 function dutyTable(lang, caption, first) {
@@ -55,9 +56,8 @@ const saleAt = (years) => breakEven({
     buyingCosts: duty('flandersOwnHome', EXAMPLE.price) + purchaseDeedCosts(EXAMPLE.price, true) + mortgageDeedCosts(EXAMPLE.loan, true) + EXAMPLE.adminFee,
     sellingCosts: EXAMPLE.sellingCosts,
     table: repaymentTable(EXAMPLE.loan, monthlyRate, months),
-    monthlyRate,
+    penaltyOn: (balance) => earlyRepaymentFee({ balance, monthlyRate }),
     years,
-    penaltyMonths: BE_RULES.earlyRepayment.maxMonthsOfInterest,
     rentSaved: 0,
 })
 
@@ -172,6 +172,33 @@ export const guides = {
                 { title: 'Seconde résidence ou investissement', text: [`Le taux normal est de 12 % en Flandre et de 12,5 % à Bruxelles et en Wallonie. Sur ${e(price)}, cela fait, dans cet ordre, ${OTHER.map((r) => e(duty(r, price))).join(', ')}.`] },
             ],
         }),
+        de: (e = (v) => euro(v, 'de')) => ({
+            heading: 'Registrierungsgebühren 2027 in der Wallonie, in Brüssel und in Flandern',
+            intro: `Beim Kauf einer bestehenden Wohnung in Belgien zahlen Sie Registrierungsgebühren an Ihre Region. Für Ihre einzige eigene Wohnung sind das 3 % in der Wallonie, 3 % in Flandern ab dem 1. Januar 2027 und 12,5 % in Brüssel, wobei die ersten ${e(200000)} frei sind.`,
+            sections: [
+                { title: 'Was zahlen Sie für Ihre einzige eigene Wohnung?', table: dutyTable('de', 'Registrierungsgebühren nach Preis und Region', 'Preis') },
+                {
+                    title: 'Wallonie: 3 %',
+                    text: ['Diese Regeln gelten auch in der Deutschsprachigen Gemeinschaft, denn sie gehört zur Wallonischen Region.'],
+                    conditions: ['Sie besitzen keine andere Wohnung ganz und in Volleigentum, oder Sie verpflichten sich, sie innerhalb von drei Jahren zu verkaufen.', 'Sie ziehen innerhalb von drei Jahren ein, bei Bauland und Neubauten innerhalb von fünf Jahren.', 'Sie wohnen dort mindestens drei Jahre.'],
+                },
+                {
+                    title: 'Brüssel: 12,5 % mit Freibetrag',
+                    text: [`Auf die ersten ${e(200000)} zahlen Sie nichts, wenn der Preis einschließlich Lasten höchstens ${e(cap)} beträgt. Darüber entfällt der Freibetrag (Abattement) ganz: Die Gebühren steigen dann von ${e(brusselsAtCap)} auf ${e(brusselsAboveCap)}.`],
+                    conditions: ['Sie besitzen keine andere Wohnung ganz und in Volleigentum, oder Sie verkaufen sie innerhalb von zwei Jahren.', 'Sie ziehen innerhalb von drei Jahren ein und bleiben fünf Jahre ohne Unterbrechung. Ziehen Sie früher aus, zahlen Sie einen Teil zurück.'],
+                },
+                {
+                    title: 'Flandern: von 2 % auf 3 % am 1. Januar 2027',
+                    text: [
+                        `Entscheidend ist das Datum Ihres Kaufvertrags (Compromis). Unterschreiben Sie vor dem 1. Januar 2027, zahlen Sie 2 %, auch wenn die Urkunde erst 2027 folgt. Ab dem 1. Januar zahlen Sie 3 %. Bei einer Wohnung für ${e(price)} sind das ${e(flanders2027)} statt ${e(flanders2026)}.`,
+                        'Haben Sie und der Verkäufer nur gegenseitige Kauf- und Verkaufsoptionen unterschrieben, zählt das Datum der Urkunde.',
+                        `Für eine bescheidene Wohnung werden ${e(modest.reduction)} abgezogen. Der Preis darf dann höchstens ${e(modest.maxPrice)} betragen, oder ${e(modest.maxPriceCoreCity)} in einer Kernstadt oder im flämischen Rand um Brüssel.`,
+                    ],
+                    conditions: ['Sie kaufen als Privatperson die ganze Wohnung in Volleigentum.', 'Sie besitzen keine andere Wohnung und kein anderes Bauland ganz und in Volleigentum, oder Sie verkaufen es innerhalb von zwei Jahren nach der Urkunde.', 'Sie melden Ihren Wohnsitz innerhalb von drei Jahren nach der Urkunde dort an und behalten ihn mindestens ein Jahr.'],
+                },
+                { title: 'Zweitwohnung oder Geldanlage', text: [`Der normale Satz beträgt 12 % in Flandern und 12,5 % in Brüssel und der Wallonie. Auf ${e(price)} sind das, in dieser Reihenfolge, ${OTHER.map((r) => e(duty(r, price))).join(', ')}.`] },
+            ],
+        }),
     },
 
     costs: {
@@ -231,6 +258,25 @@ export const guides = {
                     ],
                 },
                 { title: 'Construction neuve', text: ['Pour un logement neuf, vous payez en général 21 % de TVA sur le bâtiment au lieu des droits d’enregistrement. Le calculateur concerne uniquement les logements existants.'] },
+            ],
+        }),
+        de: (e = (v) => euro(v, 'de')) => ({
+            heading: 'Welche Kosten kommen beim Wohnungskauf in Belgien zum Preis hinzu?',
+            intro: 'Sie zahlen Registrierungsgebühren, eine Kaufurkunde und eine Krediturkunde. Banken finanzieren selten mehr als 90 % des Preises. Diese Kosten zahlen Sie also aus Ihrem Ersparten, zusammen mit Ihrem Eigenanteil.',
+            sections: [
+                {
+                    title: `Beispiel: eine Wohnung für ${e(price)} mit einem Kredit von ${e(loan)}`,
+                    table: costTable('de', 'Kosten für eine einzige eigene Wohnung, Kaufvertrag 2027 unterschrieben', ['Registrierungsgebühren', 'Kaufurkunde', 'Krediturkunde', 'Bearbeitungsgebühr der Bank', 'Kosten insgesamt', 'Mit Ihrem Eigenanteil']),
+                },
+                { title: 'Kaufurkunde', text: ['Das Honorar des Notars ist gesetzlich festgelegt: Für denselben Preis verlangt jeder Notar dasselbe Honorar. Hinzu kommen Verwaltungskosten, kleine Gebühren und 21 % MwSt. Für eine einzige eigene Wohnung ist das Honorar niedriger.'] },
+                {
+                    title: 'Krediturkunde',
+                    text: [
+                        'Sie zahlen 1 % Registrierungsgebühr und 0,3 % Hypothekengebühr auf den Kredit zuzüglich der zusätzlichen Sicherheit der Bank, meist 10 % des Kredits. Dazu kommen das Honorar des Notars und die Kosten für die Eintragung der Hypothek.',
+                        `Diese letzten Kosten springen von ${e(inscription.low)} auf ${e(inscription.high)}, sobald der gesicherte Betrag ${e(inscription.upTo)} übersteigt. Mit 10 % zusätzlicher Sicherheit entspricht das einem Kredit von etwa ${e(inscriptionLoan)}.`,
+                    ],
+                },
+                { title: 'Neubau', text: ['Bei einem Neubau zahlen Sie auf das Gebäude meist 21 % MwSt. statt Registrierungsgebühren. Der Rechner gilt nur für bestehende Wohnungen.'] },
             ],
         }),
     },
@@ -294,13 +340,24 @@ export const guides = {
                 },
             ],
         }),
+        de: (e = (v) => euro(v, 'de')) => ({
+            heading: 'Die Wohnung nach einigen Jahren verkaufen: Welchen Preis brauchen Sie?',
+            intro: `Verkaufen Sie kurz nach dem Kauf, muss der Preis mehr als den Kredit decken. In unserem Beispiel muss eine Wohnung, die für ${e(price)} gekauft wurde, nach fünf Jahren ${e(saleAt(5).withInterest)} einbringen, damit Sie alles zurückbekommen, was Sie bezahlt haben.`,
+            sections: [
+                {
+                    title: 'Der nötige Preis, Jahr für Jahr',
+                    text: [`Beispiel: eine einzige eigene Wohnung in Flandern, 2027 für ${e(price)} gekauft, mit einem Kredit von ${e(loan)} über 20 Jahre zu ${percent(EXAMPLE.rate / 100, 'de')}. Die Monatsrate beträgt ${euroCents(payment, 'de')}.`],
+                    table: saleTable('de', 'Verkaufspreis ohne Verlust', ['Verkauf nach', 'Gezahlte Zinsen', 'Ohne Zinsen', 'Mit Zinsen'], (n) => `${n} ${n === 1 ? 'Jahr' : 'Jahren'}`),
+                },
+                {
+                    title: 'Was muss der Preis decken?',
+                    list: ['Den Kaufpreis und alle Kaufkosten: Registrierungsgebühren, Urkunden und Bankkosten.', 'Die Zinsen, die Sie bis zum Verkauf gezahlt haben.', 'Die Wiederanlageentschädigung: höchstens drei Monate Zinsen auf den Betrag, den Sie vorzeitig zurückzahlen, wenn Ihr Kreditvertrag sie vorsieht.', `Die Verkaufskosten, etwa für die Löschung der Hypothek und einen Makler. Wir haben mit ${e(EXAMPLE.sellingCosts)} ohne Makler gerechnet. Das ist unsere Schätzung.`],
+                },
+                {
+                    title: 'Mit oder ohne Zinsen?',
+                    text: ['Zinsen sind der Preis dafür, mit geliehenem Geld zu wohnen, ähnlich wie eine Miete. „Ohne Zinsen“ lässt sie weg. „Mit Zinsen“ zählt jeden Euro. Hätten Sie sonst Miete gezahlt? Dann tragen Sie diese Miete im Rechner ein, um fairer zu vergleichen.', 'Unterhalt, Versicherungen, Renovierung und Immobiliensteuervorabzug sind nicht enthalten.'],
+                },
+            ],
+        }),
     },
-}
-
-export const guideIds = Object.keys(guides)
-
-export const guideTexts = {
-    en: { conditions: 'The conditions:', more: 'Guides for home buyers', open: 'Calculate it for your own home', sources: 'Sources', checked: 'Rules checked on', notAdvice: 'General information, not personal advice. Ask your notary to confirm your case.' },
-    nl: { conditions: 'De voorwaarden:', more: 'Gidsen voor wie een woning koopt', open: 'Bereken het voor jouw woning', sources: 'Bronnen', checked: 'Regels gecontroleerd op', notAdvice: 'Algemene informatie, geen persoonlijk advies. Laat je situatie bevestigen door je notaris.' },
-    fr: { conditions: 'Les conditions :', more: 'Guides pour les acheteurs', open: 'Calculez-le pour votre logement', sources: 'Sources\u00a0', checked: 'Règles vérifiées le', notAdvice: 'Informations générales, pas un conseil personnel. Faites confirmer votre situation par votre notaire.' },
 }

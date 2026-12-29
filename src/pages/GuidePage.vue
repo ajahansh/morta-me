@@ -1,13 +1,14 @@
 <script setup>
 import GuideLinks from './GuideLinks.vue'
 import SiteHeader from './SiteHeader.vue'
-import { guideTexts, guides } from '../guides'
-import { BE_RULES } from '../logic/belgium'
-import { formatDay, texts } from '../news'
+import { useCountry } from '../country'
+import { formatDay } from '../news'
 import { pageFor } from '../pages'
+import { guideTexts, siteTexts } from '../site-texts'
 
 const props = defineProps({ page: { type: Object, required: true } })
 const { id, lang } = props.page
+const { checkedOn, guides } = useCountry()
 const guide = guides[id][lang]()
 const t = guideTexts[lang]
 </script>
@@ -49,20 +50,20 @@ const t = guideTexts[lang]
             </div>
           </section>
 
-          <a :href="pageFor('calculator', lang).path" class="inline-block px-6 py-3 rounded-2xl bg-indigo-600 text-white font-bold hover:bg-indigo-700">{{ t.open }}</a>
+          <a :href="pageFor(page, 'calculator').path" class="inline-block px-6 py-3 rounded-2xl bg-indigo-600 text-white font-bold hover:bg-indigo-700">{{ t.open }}</a>
 
           <footer class="border-t border-slate-100 pt-6 text-sm text-slate-600 space-y-2">
             <p>{{ t.sources }}:
               <template v-for="([name, url], i) in guides[id].sources" :key="url"><template v-if="i">, </template><a :href="url" target="_blank" rel="noopener" class="underline hover:text-indigo-600">{{ name }}</a></template>.
-              {{ t.checked }} {{ formatDay(BE_RULES.checkedOn) }}.</p>
+              {{ t.checked }} {{ formatDay(checkedOn) }}.</p>
             <p>{{ t.notAdvice }}</p>
-            <p>{{ texts[lang].wrong }} <a :href="pageFor('contact', lang).path" class="underline hover:text-indigo-600">{{ texts[lang].tell }}</a></p>
+            <p>{{ siteTexts[lang].wrong }} <a :href="pageFor(page, 'contact').path" class="underline hover:text-indigo-600">{{ siteTexts[lang].tell }}</a></p>
           </footer>
         </article>
 
         <section class="bg-white rounded-3xl shadow-xl border border-slate-100 p-6 md:p-10">
-          <GuideLinks :lang="lang" :except="id" />
-          <a :href="pageFor('news', lang).path" class="inline-block mt-6 font-semibold text-indigo-600 hover:underline">{{ texts[lang].all }}</a>
+          <GuideLinks :page="page" />
+          <a :href="pageFor(page, 'news').path" class="inline-block mt-6 font-semibold text-indigo-600 hover:underline">{{ siteTexts[lang].all }}</a>
         </section>
       </main>
     </div>

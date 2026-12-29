@@ -1,50 +1,53 @@
 {
     "rules": {
         "flanders-own-home": {
-            "lastOk": "2026-12-28",
+            "lastOk": "2026-12-29",
             "review": false
         },
         "flanders-standard": {
-            "lastOk": "2026-12-28",
+            "lastOk": "2026-12-29",
             "review": false
         },
         "brussels-abatement": {
-            "lastOk": "2026-12-28",
+            "lastOk": "2026-12-29",
             "review": false
         },
         "wallonia-rates": {
-            "lastOk": "2026-12-28",
+            "lastOk": "2026-12-29",
             "review": false
         },
         "early-repayment": {
-            "lastOk": "2026-12-28",
+            "lastOk": "2026-12-29",
             "review": false
         }
     },
     "news": {
         "notaris-nl": {
-            "lastOk": "2026-12-28"
+            "lastOk": "2026-12-29"
         },
         "notaire-fr": {
-            "lastOk": "2026-12-28"
+            "lastOk": "2026-12-29"
         },
         "nbb-en": {
-            "lastOk": "2026-12-28"
+            "lastOk": "2026-12-29"
         },
         "nbb-nl": {
-            "lastOk": "2026-12-28"
+            "lastOk": "2026-12-29"
         },
         "nbb-fr": {
-            "lastOk": "2026-12-28"
+            "lastOk": "2026-12-29"
         },
         "fsma-en": {
-            "lastOk": "2026-12-28"
+            "lastOk": "2026-12-29"
         },
         "fsma-nl": {
-            "lastOk": "2026-12-28"
+            "lastOk": "2026-12-29"
         },
         "fsma-fr": {
-            "lastOk": "2026-12-28"
+            "lastOk": "2026-12-29"
+        },
+        "brf-duties-de": {
+            "lastOk": "2026-12-29"
         }
     }
 }

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { registrationDuty, purchaseDeedCosts, mortgageDeedCosts } from '../src/logic/belgium.js'
-import { belgianMonthlyRate, instalment, repaymentTable, breakEven } from '../src/logic/mortgage.js'
+import { earlyRepaymentFee, registrationDuty, purchaseDeedCosts, mortgageDeedCosts } from '../src/countries/be/rules.js'
+import { belgianMonthlyRate, instalment, repaymentTable, breakEven } from '../src/mortgage.js'
 
 // The notary calculators round some steps, so deed costs may differ by up to 2 cents.
 const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 0.025, `${actual} is not ${expected}`)
@@ -80,7 +80,7 @@ test('mortgage deed costs match the notary calculator', () => {
 test('break-even includes interest and at most three months of penalty', () => {
     const monthlyRate = belgianMonthlyRate(2.57)
     const table = repaymentTable(270000, monthlyRate, 240)
-    const base = { price: 300000, buyingCosts: 20220.87, sellingCosts: 1000, table, monthlyRate, penaltyMonths: 3 }
+    const base = { price: 300000, buyingCosts: 20220.87, sellingCosts: 1000, table, penaltyOn: (balance) => earlyRepaymentFee({ balance, monthlyRate }) }
     const five = breakEven({ ...base, years: 5 })
     near(five.penalty, 1363.81)
     near(five.withInterest - five.withoutInterest, table[59].interestSoFar)
