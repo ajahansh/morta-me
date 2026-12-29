@@ -227,7 +227,7 @@ watch(
           </div>
         </section>
 
-        <main class="lg:col-span-7 space-y-6">
+        <main class="min-w-0 lg:col-span-7 space-y-6">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div class="summary-card-dark group relative cursor-help">
               <span class="summary-label flex items-center gap-2">

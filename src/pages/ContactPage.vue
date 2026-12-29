@@ -41,7 +41,7 @@ async function send(event) {
       <SiteHeader :page="page" />
 
       <main class="bg-white rounded-3xl shadow-xl border border-slate-100 p-6 md:p-10">
-        <h1 class="text-3xl font-bold mb-3">{{ t.heading }}</h1>
+        <h1 class="text-2xl sm:text-3xl font-bold break-words hyphens-auto mb-3">{{ t.heading }}</h1>
 
         <div v-if="state === 'sent'">
           <p ref="status" tabindex="-1" role="status" class="text-lg leading-relaxed text-slate-700 outline-none">{{ t.sent }}</p>

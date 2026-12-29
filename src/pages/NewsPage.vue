@@ -20,7 +20,7 @@ const { news, texts } = useCountry()
 
       <main class="space-y-10">
         <section class="bg-white rounded-3xl shadow-xl border border-slate-100 p-6 md:p-10">
-          <h1 class="text-3xl font-bold mb-8">{{ texts[lang].newsHeading }}</h1>
+          <h1 class="text-2xl sm:text-3xl font-bold break-words hyphens-auto mb-8">{{ texts[lang].newsHeading }}</h1>
           <NewsList :lang="lang" />
         </section>
 
