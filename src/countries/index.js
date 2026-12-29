@@ -4,6 +4,7 @@
 // pages         Addresses, titles and descriptions. Leave it out while there is nothing to preview.
 // load          The rules, texts, guides and news, fetched only by the pages of that country.
 import be from './be/pages.js'
+import lu from './lu/pages.js'
 
 const PREVIEW = import.meta.env?.VITE_PREVIEW === '1'
 
@@ -18,9 +19,11 @@ export const countries = [
     },
     {
         id: 'lu',
-        live: false,
+        live: true,
         names: { nl: 'Luxemburg', fr: 'Luxembourg', en: 'Luxembourg', de: 'Luxemburg' },
         flag: 'linear-gradient(#ef3340 33.3%, #fff 33.3% 66.6%, #00a3e0 66.6%)',
+        pages: lu,
+        load: () => import('./lu/index.js'),
     },
     {
         id: 'nl',
