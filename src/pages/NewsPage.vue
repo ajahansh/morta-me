@@ -2,12 +2,15 @@
 import { computed } from 'vue'
 import NewsList from './NewsList.vue'
 import SiteHeader from './SiteHeader.vue'
-import { formatDay, rules, texts } from '../news'
+import { useCountry } from '../country'
+import { formatDay, rules } from '../news'
 import { pageFor } from '../pages'
+import { siteTexts } from '../site-texts'
 
 const props = defineProps({ page: { type: Object, required: true } })
 const lang = computed(() => props.page.lang)
-const t = computed(() => texts[lang.value])
+const t = computed(() => siteTexts[lang.value])
+const { news, texts } = useCountry()
 </script>
 
 <template>
@@ -17,7 +20,7 @@ const t = computed(() => texts[lang.value])
 
       <main class="space-y-10">
         <section class="bg-white rounded-3xl shadow-xl border border-slate-100 p-6 md:p-10">
-          <h1 class="text-3xl font-bold mb-8">{{ t.heading }}</h1>
+          <h1 class="text-3xl font-bold mb-8">{{ texts[lang].newsHeading }}</h1>
           <NewsList :lang="lang" />
         </section>
 
@@ -25,7 +28,7 @@ const t = computed(() => texts[lang.value])
           <h2 class="text-2xl font-bold mb-3">{{ t.rules }}</h2>
           <p class="text-slate-600 mb-6 max-w-3xl">{{ t.rulesIntro }}</p>
           <ul class="divide-y divide-slate-100">
-            <li v-for="rule in rules(lang)" :key="rule.id" class="py-4 md:flex justify-between gap-6">
+            <li v-for="rule in rules(news, lang)" :key="rule.id" class="py-4 md:flex justify-between gap-6">
               <div>
                 <p class="font-semibold">{{ rule.label }}</p>
                 <p class="text-sm text-slate-500">
@@ -38,7 +41,7 @@ const t = computed(() => texts[lang.value])
             </li>
           </ul>
           <p class="mt-6 text-sm text-slate-600">{{ t.wrong }}
-            <a :href="pageFor('contact', lang).path" class="underline hover:text-indigo-600">{{ t.tell }}</a>
+            <a :href="pageFor(page, 'contact').path" class="underline hover:text-indigo-600">{{ t.tell }}</a>
           </p>
         </section>
       </main>

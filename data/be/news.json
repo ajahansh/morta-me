@@ -71,6 +71,20 @@
                 "date": "2026-09-10",
                 "source": "Banque nationale de Belgique"
             }
+        ],
+        "de": [
+            {
+                "title": "MR-Abgeordnete Mauel sieht Reform der Registrierungsgebühren bestätigt",
+                "url": "https://brf.be/regional/2080526/",
+                "date": "2026-06-03",
+                "source": "BRF Nachrichten"
+            },
+            {
+                "title": "Fednot: 14 Prozent mehr Immobilienverkäufe in Belgien",
+                "url": "https://brf.be/national/2040633/",
+                "date": "2026-01-13",
+                "source": "BRF Nachrichten"
+            }
         ]
     }
 }

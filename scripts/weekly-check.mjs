@@ -1,9 +1,10 @@
 // Weekly check: collects recent headlines and compares official rule pages with the last accepted text.
+// It does this for every country with a folder in data/, also when that country is not live yet.
 // It never changes a rate in the calculator. When a source changes, it opens a GitHub issue for a person.
 //
 //   node scripts/weekly-check.mjs            update data/, open issues when GITHUB_TOKEN is set
 //   node scripts/weekly-check.mjs --dry-run  only print what would happen
-import { readFile, writeFile } from 'node:fs/promises'
+import { readFile, readdir, writeFile } from 'node:fs/promises'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { codexFacts, daysBetween, diffFacts, isRelevant, mergeNews, pageFacts, parseNotary, parseRss } from './lib.mjs'
 
@@ -81,67 +82,86 @@ async function report(id, title, body, { repeat = true } = {}) {
 
 const quote = (lines) => lines.length ? lines.map((l) => `> ${l.replace(/@/g, '@\u200b').slice(0, 1500)}`).join('\n>\n') : '> (nothing)'
 
-const sources = await readJson('sources.json')
-const news = await readJson('news.json', { items: { en: [], nl: [], fr: [] } })
-const state = await readJson('checks.json', { rules: {}, news: {} }) // Shown on the site.
-const accepted = await readJson('rule-texts.json', {}) // The last text read per rule. Only used here.
+async function checkCountry(country) {
+    const sources = await readJson(`${country}/sources.json`)
+    const news = await readJson(`${country}/news.json`, { items: {} })
+    const state = await readJson(`${country}/checks.json`, { rules: {}, news: {} }) // Shown on the site.
+    const accepted = await readJson(`${country}/rule-texts.json`, {}) // The last text read per rule. Only used here.
 
-async function checkStale(id, name, url, entry, error) {
-    console.warn(`${id}: ${error.message}`)
-    // Counts from the first failure when the source never worked.
-    entry.lastOk ??= today
-    const days = daysBetween(entry.lastOk, today)
-    if (days < STALE_AFTER_DAYS) return
-    await report(`broken:${id}`, `Weekly check cannot read ${name}`,
-        `The weekly check has not been able to read ${url} for ${days} days (${error.message}). Changes there would go unnoticed, so please check it by hand.`,
-        { repeat: false })
-}
+    async function checkStale(id, name, url, entry, error) {
+        console.warn(`${id}: ${error.message}`)
+        // Counts from the first failure when the source never worked.
+        entry.lastOk ??= today
+        const days = daysBetween(entry.lastOk, today)
+        if (days < STALE_AFTER_DAYS) return
+        await report(`${country}:broken:${id}`, `Weekly check cannot read ${name}`,
+            `The weekly check has not been able to read ${url} for ${days} days (${error.message}). Changes there would go unnoticed, so please check it by hand.`,
+            { repeat: false })
+    }
 
-for (const rule of sources.rules) {
-    const entry = (state.rules[rule.id] ??= {})
-    try {
-        const facts = await readRule(rule)
-        if (!facts.length) throw new Error('no rates or amounts found on the page')
-        if (accepted[rule.id]) {
-            const { added, removed } = diffFacts(accepted[rule.id], facts, { kind: rule.kind, today })
-            if (added.length || removed.length) {
-                await report(rule.id, `Rule source changed: ${rule.label.en}`, [
-                    `**${rule.source}** changed since the check of ${entry.lastOk}: ${rule.url}`,
-                    `**New text**\n\n${quote(added)}`,
-                    `**Text that disappeared**\n\n${quote(removed)}`,
-                    rule.official ? '' : '**This is not an official source.** Confirm the change in the official text before you use it.',
-                    'The calculator was not changed. Compare its rates with this text, correct them if needed, then close this issue. Until it is closed, the site says that this rule is being reviewed.',
-                ].filter(Boolean).join('\n\n'))
-                entry.changed = today
+    for (const rule of sources.rules) {
+        const entry = (state.rules[rule.id] ??= {})
+        try {
+            const facts = await readRule(rule)
+            if (!facts.length) throw new Error('no rates or amounts found on the page')
+            if (accepted[rule.id]) {
+                const { added, removed } = diffFacts(accepted[rule.id], facts, { kind: rule.kind, today })
+                if (added.length || removed.length) {
+                    await report(`${country}:${rule.id}`, `Rule source changed: ${rule.label.en}`, [
+                        `**${rule.source}** changed since the check of ${entry.lastOk}: ${rule.url}`,
+                        `**New text**\n\n${quote(added)}`,
+                        `**Text that disappeared**\n\n${quote(removed)}`,
+                        rule.official ? '' : '**This is not an official source.** Confirm the change in the official text before you use it.',
+                        'The calculator was not changed. Compare its rates with this text, correct them if needed, then close this issue. Until it is closed, the site says that this rule is being reviewed.',
+                    ].filter(Boolean).join('\n\n'))
+                    entry.changed = today
+                }
             }
+            accepted[rule.id] = facts
+            entry.lastOk = today
+        } catch (error) {
+            if (error.message.startsWith('GitHub ')) throw error // Do not save the new text if nobody was told.
+            await checkStale(rule.id, rule.source, rule.url, entry, error)
         }
-        accepted[rule.id] = facts
-        entry.lastOk = today
-    } catch (error) {
-        if (error.message.startsWith('GitHub ')) throw error // Do not save the new text if nobody was told.
-        await checkStale(rule.id, rule.source, rule.url, entry, error)
+        if (canReport) entry.review = Boolean(findIssue(`${country}:${rule.id}`))
     }
-    if (canReport) entry.review = Boolean(findIssue(rule.id))
+
+    for (const source of sources.news) {
+        const entry = (state.news[source.id] ??= {})
+        try {
+            const text = await (await get(source.url)).text()
+            const items = source.kind === 'rss' ? parseRss(text, source.url) : parseNotary(text, source.url)
+            if (!items.length) throw new Error('no news items found')
+            const fresh = items.filter((i) => isRelevant(i.title, source.lang)).map((i) => ({ ...i, source: source.name }))
+            news.items[source.lang] = mergeNews(news.items[source.lang] ?? [], fresh, today)
+            console.log(`${source.id}: ${items.length} items, ${fresh.length} relevant`)
+            entry.lastOk = today
+        } catch (error) {
+            if (error.message.startsWith('GitHub ')) throw error
+            await checkStale(source.id, `${source.name} (${source.lang})`, source.url, entry, error)
+        }
+    }
+
+    // Changes that are known long before, such as an index date. The issue comes back until the reminder is removed.
+    for (const { id, from, title, text } of sources.reminders ?? []) {
+        if (from <= today) await report(`${country}:reminder:${id}`, title, text, { repeat: false })
+    }
+
+    if (!DRY_RUN) {
+        await writeFile(file(`${country}/news.json`), JSON.stringify(news, null, 4) + '\n')
+        await writeFile(file(`${country}/checks.json`), JSON.stringify(state, null, 4) + '\n')
+        await writeFile(file(`${country}/rule-texts.json`), JSON.stringify(accepted, null, 4) + '\n')
+    }
 }
 
-for (const source of sources.news) {
-    const entry = (state.news[source.id] ??= {})
+const countries = (await readdir(file(''), { withFileTypes: true })).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort()
+for (const country of countries) {
+    console.log(`\n# ${country}`)
     try {
-        const text = await (await get(source.url)).text()
-        const items = source.kind === 'rss' ? parseRss(text, source.url) : parseNotary(text, source.url)
-        if (!items.length) throw new Error('no news items found')
-        const fresh = items.filter((i) => isRelevant(i.title, source.lang)).map((i) => ({ ...i, source: source.name }))
-        news.items[source.lang] = mergeNews(news.items[source.lang], fresh, today)
-        console.log(`${source.id}: ${items.length} items, ${fresh.length} relevant`)
-        entry.lastOk = today
+        await checkCountry(country)
     } catch (error) {
-        if (error.message.startsWith('GitHub ')) throw error
-        await checkStale(source.id, `${source.name} (${source.lang})`, source.url, entry, error)
+        // The other countries still get their check. The run is marked as failed, so the owner gets an email.
+        console.error(`${country}: ${error.stack}`)
+        process.exitCode = 1
     }
-}
-
-if (!DRY_RUN) {
-    await writeFile(file('news.json'), JSON.stringify(news, null, 4) + '\n')
-    await writeFile(file('checks.json'), JSON.stringify(state, null, 4) + '\n')
-    await writeFile(file('rule-texts.json'), JSON.stringify(accepted, null, 4) + '\n')
 }

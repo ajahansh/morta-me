@@ -8,7 +8,7 @@ Morta.me is a high-performance, single-page application (SPA) built with **Vue 3
 ## 🇪🇺 Built for Europe (for now)
 Unlike generic calculators, Morta.me is built to handle the specificities of European mortgage markets.
 - **Belgian Compliance:** Built-in logic for the **3-month interest penalty** (wederbeleggingsvergoeding) capped by law.
-- **Regional Taxes:** Flanders (2%, or 3% for sales agreements from 1 January 2027), Wallonia (3%) and Brussels (first €200,000 exempt), plus the standard rates. All rates, sources and start dates are in `src/logic/belgium.js`.
+- **Regional Taxes:** Flanders (2%, or 3% for sales agreements from 1 January 2027), Wallonia (3%) and Brussels (first €200,000 exempt), plus the standard rates. All rates, sources and start dates are in `src/countries/be/rules.js`.
 - **Privacy First:** 100% client-side. No data ever leaves your browser. No authentication, no cookies, no tracking.
 
 ## 🚀 Getting Started
@@ -30,15 +30,14 @@ Access the app at http://localhost:5173
 npm test
 ```
 
-## 📄 Pages
+## 🌍 Countries and languages
 
-`src/pages.js` lists every page with its address, language, title and description. `npm run build` writes each one as finished HTML in `dist/`, with the sitemap, the language links and a 404 page. To add a translation, add an entry with the same `id` and another `lang`.
+Country and language are separate choices. Belgium is live in Dutch, French, English and German. Luxembourg, the Netherlands, France and Germany follow. [Adding a country](docs/adding-a-country.md) explains the structure.
 
-## 📝 Texts and guides
-
-* `src/i18n.js` holds the calculator texts in English, Dutch and French.
-* `src/guides.js` holds the guides. Their amounts come from the calculator's rules, but rates and conditions in the sentences are written by hand. Check them when you change a rule in `src/logic/belgium.js`.
-* `src/pages.js` lists every page with its address, title and description. The build adds each one to the sitemap.
+* `src/countries/<country>/` holds the rules, inputs, texts, guides and page list of one country.
+* `src/i18n.js`, `src/site-texts.js` and `src/contact.js` hold the texts that all countries share.
+* `npm run build` writes each page as finished HTML in `dist/`, with the sitemap, the language links and a 404 page.
+* Rates and conditions in the sentences of a guide are written by hand. Check them when you change a rule.
 
 ## ✉️ Contact form
 
@@ -53,9 +52,10 @@ Spam protection: a hidden field, a check that the form was sent from this site, 
 
 Every Monday, `.github/workflows/weekly-check.yml` runs `scripts/weekly-check.mjs`. It uses no paid service and no AI.
 
-- **News:** it keeps headlines about buying a home from the sources in `data/sources.json`, and publishes them as links.
-- **Rules:** it compares the text of official pages with the last version read (`data/rule-texts.json`). When a text changes, it opens a GitHub issue with the old and new text. The site shows "We are reviewing it" until that issue is closed.
-- **It never changes a rate.** After a person confirms a change in the official text, update `src/logic/`, add a line to `data/announcements.json`, and close the issue.
+- **News:** it keeps headlines about buying a home from the sources in `data/<country>/sources.json`, and publishes them as links.
+- **Rules:** it compares the text of official pages with the last version read (`data/<country>/rule-texts.json`). When a text changes, it opens a GitHub issue with the old and new text. The site shows "We are reviewing it" until that issue is closed.
+- **It never changes a rate.** After a person confirms a change in the official text, update `src/countries/<country>/rules.js`, add a line to `data/<country>/announcements.json`, and close the issue.
+- **Reminders:** `sources.json` can hold a date on which a known change needs work. An issue opens on that date.
 - If a source cannot be read for 21 days, it opens an issue too.
 
 Run it by hand with `npm run check -- --dry-run`, which saves nothing.
@@ -70,7 +70,7 @@ The site is only static files (`wrangler.jsonc`), so it needs no server.
 
 ## 🤝 Contributing
 
-Contributions are welcome! Whether it's adding support for French/Dutch mortgage rules, adding other regions or improving the UI, please feel free to open a Pull Request.
+Contributions are welcome! Whether it's adding support for another country or improving the UI, please feel free to open a Pull Request.
 
 ## ⚖️ License & Adoption
 

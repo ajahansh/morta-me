@@ -1,12 +1,11 @@
 <script setup>
-import { ref, computed, watch, reactive, onMounted } from 'vue'
-import { Engines } from './logic/engines'
-import { BE_RULES, registrationDuty, ruleOn, purchaseDeedCosts, mortgageDeedCosts } from './logic/belgium'
-import { instalment, repaymentTable, breakEven } from './logic/mortgage'
+import { ref, computed, watch, reactive } from 'vue'
+import { instalment, repaymentTable, breakEven } from './mortgage'
+import { useCountry } from './country'
 import { messages } from './i18n'
 import { euro, euroCents, percent } from './format'
-import { formatDay } from './news'
-import { pageFor, translations } from './pages'
+import { pageFor } from './pages'
+import PagePickers from './pages/PagePickers.vue'
 import gsap from 'gsap'
 // Served from this site, so no visitor data goes to a font provider.
 import '@fontsource/inter/400.css'
@@ -23,65 +22,31 @@ const SUPPORT_URL = 'https://buy.stripe.com/14A5kwf7894wdmu8uFfYY00'
 const PAYPAL_URL = 'https://paypal.me/ajahansh'
 
 const props = defineProps({ page: { type: Object, required: true } })
-const lang = props.page.lang // Each language is its own page, so this never changes.
-const t = messages[lang]
-const contactPath = pageFor('contact', lang).path
+const lang = props.page.lang // Each language and each country is its own page, so these never change.
+const country = useCountry()
+const t = { ...messages[lang], ...country.texts[lang] }
+const contactPath = pageFor(props.page, 'contact').path
 const format = (v) => euro(v, lang)
 const formatDec = (v) => euroCents(v, lang)
 
-// --- LOGIC & STATE ---
-const selectedCountry = ref('BE')
-const propertyPrice = ref(300000)
-const loanAmount = ref(270000)
-const durationYears = ref(20)
-const annualRate = ref(2.570)
-
+// --- INPUT ---
+const { start } = country
+const propertyPrice = ref(start.price)
+const loanAmount = ref(start.loan)
+const durationYears = ref(start.years)
+const annualRate = ref(start.rate)
 const rounding = ref('exact')
-
-const selectedTaxId = ref('be_fl_own')
-// Fixed date for the pre-rendered page; replaced by today's date in the browser.
-const agreementDate = ref('2027-01-01')
-const coreCity = ref(false)
-const customTaxRate = ref(2.000)
-const regTax = ref(0)
-const purchaseDeed = ref(0)
-const mortgageDeed = ref(0)
-
-const adminFees = ref(350)
-const sellingCosts = ref(1000)
+const adminFees = ref(start.adminFee)
+const sellingCosts = ref(start.sellingCosts)
 const saleYear = ref(5)
 const rentSaved = ref(0)
 
-onMounted(() => {
-  const now = new Date()
-  const two = (v) => String(v).padStart(2, '0')
-  agreementDate.value = `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`
-})
-
 const num = (v) => Number(v) || 0
+const maxLoanShare = country.maxLoanShare ?? 1
 
-const countries = Object.values(Engines).filter(c => c.enabled)
-const currentEngine = computed(() => Engines[selectedCountry.value])
-const taxOption = computed(() => currentEngine.value.defaultTaxes.find(tax => tax.id === selectedTaxId.value))
-const isCustomTax = computed(() => taxOption.value.regime === null)
-const isFlandersOwnHome = computed(() => taxOption.value.regime === 'flandersOwnHome')
+// Taxes and deeds differ in every country, so the country brings its own inputs and its own sums.
+const costs = country.useCosts(computed(() => num(propertyPrice.value)), computed(() => num(loanAmount.value)))
 
-const flanders = BE_RULES.registration.flandersOwnHome
-const showCoreCity = computed(() => isFlandersOwnHome.value
-  && num(propertyPrice.value) > flanders.modest.maxPrice
-  && num(propertyPrice.value) <= flanders.modest.maxPriceCoreCity)
-const taxSource = computed(() => isCustomTax.value ? null : BE_RULES.registration[taxOption.value.regime].source)
-const taxNote = computed(() => {
-  if (isCustomTax.value) return ''
-  const { rate, exempt, exemptMaxPrice } = ruleOn(BE_RULES.registration[taxOption.value.regime].versions, agreementDate.value)
-  const text = percent(rate, lang)
-  if (!exempt) return text
-  return num(propertyPrice.value) <= exemptMaxPrice
-    ? t.exemptBelow(text, format(exempt))
-    : t.exemptLost(text, format(exemptMaxPrice))
-})
-
-// --- WATCHERS ---
 // The loan keeps its share of the price when the price changes.
 const loanShare = ref(loanAmount.value / propertyPrice.value)
 watch(loanAmount, (loan) => {
@@ -90,24 +55,11 @@ watch(loanAmount, (loan) => {
 watch(propertyPrice, (price) => {
   if (num(price) > 0) loanAmount.value = Math.round(price * loanShare.value)
 }, { flush: 'sync' })
-
-watch([taxOption, propertyPrice, agreementDate, coreCity, customTaxRate], () => {
-  const price = num(propertyPrice.value)
-  regTax.value = isCustomTax.value
-    ? Math.round(price * num(customTaxRate.value)) / 100
-    : registrationDuty(taxOption.value.regime, price, agreementDate.value, { coreCity: coreCity.value })
-}, { immediate: true })
-watch([taxOption, propertyPrice], () => {
-  purchaseDeed.value = purchaseDeedCosts(num(propertyPrice.value), taxOption.value.ownHome)
-}, { immediate: true })
-watch([taxOption, loanAmount], () => {
-  mortgageDeed.value = mortgageDeedCosts(num(loanAmount.value), taxOption.value.ownHome)
-}, { immediate: true })
 watch(durationYears, (years) => { if (saleYear.value > years) saleYear.value = years })
 
 // --- MATH & FINANCIALS ---
 const totalMonths = computed(() => durationYears.value * 12)
-const monthlyRate = computed(() => currentEngine.value.calculateMonthlyRate(num(annualRate.value), rounding.value))
+const monthlyRate = computed(() => country.monthlyRate(num(annualRate.value), rounding.value))
 const table = computed(() => repaymentTable(num(loanAmount.value), monthlyRate.value, totalMonths.value, rounding.value))
 const monthlyPayment = computed(() => instalment(num(loanAmount.value), monthlyRate.value, totalMonths.value, rounding.value))
 const totalInterestPaid = computed(() => table.value.at(-1)?.interestSoFar ?? 0)
@@ -115,7 +67,7 @@ const firstInterest = computed(() => table.value[0]?.interest ?? 0)
 const firstCapital = computed(() => table.value[0]?.capital ?? 0)
 const share = (part) => monthlyPayment.value > 0 ? (part / monthlyPayment.value) * 100 : 0
 
-const buyingCosts = computed(() => num(regTax.value) + num(purchaseDeed.value) + num(mortgageDeed.value) + num(adminFees.value))
+const buyingCosts = computed(() => num(costs.tax) + num(costs.fees) + num(adminFees.value))
 const upfrontDeposit = computed(() => num(propertyPrice.value) - num(loanAmount.value))
 const loanTooHigh = computed(() => upfrontDeposit.value < 0)
 const totalUpfront = computed(() => upfrontDeposit.value + buyingCosts.value)
@@ -125,9 +77,8 @@ const breakEvenAt = (years) => breakEven({
   buyingCosts: buyingCosts.value,
   sellingCosts: num(sellingCosts.value),
   table: table.value,
-  monthlyRate: monthlyRate.value,
+  penaltyOn: (balance) => country.earlyRepaymentFee({ balance, monthlyRate: monthlyRate.value, annualRate: num(annualRate.value), years }),
   years,
-  penaltyMonths: BE_RULES.earlyRepayment.maxMonthsOfInterest,
   rentSaved: num(rentSaved.value),
 })
 const sale = computed(() => breakEvenAt(saleYear.value))
@@ -166,24 +117,11 @@ watch(
           </div>
         </div>
 
-        <div class="flex items-center gap-4">
-          <nav v-if="countries.length > 1" class="country-nav">
-            <button v-for="c in countries" :key="c.code" @click="selectedCountry = c.code"
-              class="country-btn" :class="{ 'active': selectedCountry === c.code }">
-              <img :src="c.flag" class="w-4 h-3 rounded-sm"> {{ c.name }}
-            </button>
-          </nav>
-          <nav class="flex gap-4 text-sm font-semibold text-slate-600" :aria-label="t.languages">
-            <a :href="contactPath" class="hover:text-indigo-600">Contact</a>
-            <a v-for="p in translations(page)" :key="p.path" :href="p.path" :lang="p.lang" :hreflang="p.lang"
-              :aria-current="p.lang === lang ? 'page' : undefined"
-              :class="p.lang === lang ? 'text-indigo-600' : 'hover:text-indigo-600'">{{ p.lang.toUpperCase() }}</a>
-          </nav>
-        </div>
+        <PagePickers :page="page" />
       </header>
 
       <div class="grid lg:grid-cols-12 gap-8 lg:gap-12">
-        <section class="lg:col-span-5 space-y-8">
+        <section class="min-w-0 lg:col-span-5 space-y-8">
           <div class="glass-panel p-8 md:p-10">
             <div class="panel-tag">{{ t.configurator }}</div>
             
@@ -209,10 +147,10 @@ watch(
                       </div>
                     </label>
                     <div class="flex items-center font-serif text-2xl font-bold text-indigo-600">
-                      €<input type="number" v-model="loanAmount" :aria-label="t.loanAmount" class="inline-input w-36">
+                      €<input type="number" v-model="loanAmount" :aria-label="t.loanAmount" class="inline-input w-28 sm:w-36">
                     </div>
                   </div>
-                  <input type="range" :value="(loanAmount/propertyPrice)*100" @input="loanAmount = Math.round(propertyPrice * ($event.target.value / 100))" min="10" :max="currentEngine.maxLTV * 100" :aria-label="t.ltv" class="range-slider">
+                  <input type="range" :value="(loanAmount/propertyPrice)*100" @input="loanAmount = Math.round(propertyPrice * ($event.target.value / 100))" min="10" :max="maxLoanShare * 100" :aria-label="t.ltv" class="range-slider">
                   <div class="flex justify-between mt-2 text-[10px] font-bold text-slate-400"><span>10%</span><span>{{ t.ltv }}: {{ propertyPrice > 0 ? Math.round((loanAmount/propertyPrice)*100) : 0 }}%</span></div>
                   
                   <div class="grid grid-cols-2 gap-4 mt-6">
@@ -234,7 +172,7 @@ watch(
                     </div>
 
                     <div class="input-cell"><label for="admin-fee">{{ t.adminFee }}</label><input id="admin-fee" type="number" v-model="adminFees"></div>
-                    <div class="input-cell">
+                    <div v-if="country.askRounding" class="input-cell">
                       <label for="rounding">{{ t.rounding }}</label>
                       <select id="rounding" v-model="rounding" class="bg-transparent font-bold text-sm outline-none text-slate-900 w-full">
                         <option value="exact">{{ t.exact }}</option>
@@ -242,7 +180,7 @@ watch(
                       </select>
                     </div>
                   </div>
-                  <p class="hint mt-4">{{ t.roundingHint }}</p>
+                  <p v-if="country.askRounding" class="hint mt-4">{{ t.roundingHint }}</p>
                   <p v-if="loanTooHigh" class="mt-4 text-xs font-bold text-rose-600" role="alert">{{ t.loanTooHigh }}</p>
                 </div>
               </div>
@@ -256,33 +194,9 @@ watch(
                     {{ t.regionalText }}
                   </div>
                 </h2>
-                <div class="tax-card space-y-6">
-                  <div class="space-y-2">
-                    <label for="region" class="tiny-label-indigo">{{ t.registrationTax }}</label>
-                    <div class="flex gap-2">
-                      <select id="region" v-model="selectedTaxId" class="select-field">
-                        <option v-for="tax in currentEngine.defaultTaxes" :key="tax.id" :value="tax.id">{{ t.taxes[tax.id] }}</option>
-                      </select>
-                      <input v-if="isCustomTax" type="number" step="0.001" v-model="customTaxRate" :aria-label="t.customRate" class="select-field-sm">
-                    </div>
-                    <p v-if="taxNote" class="hint">{{ taxNote }}. <a :href="taxSource" target="_blank" rel="noopener" class="underline">{{ t.source }}</a>, {{ t.checkedOn(formatDay(BE_RULES.checkedOn)) }}.</p>
-                  </div>
-                  <div v-if="isFlandersOwnHome" class="space-y-2">
-                    <label for="agreement" class="tiny-label-indigo">{{ t.agreement }}</label>
-                    <input id="agreement" type="date" v-model="agreementDate" class="select-field w-full">
-                    <p class="hint">{{ t.agreementHint }}</p>
-                    <label v-if="showCoreCity" class="flex items-center gap-2 text-xs font-bold text-slate-600">
-                      <input type="checkbox" v-model="coreCity"> {{ t.coreCity }}
-                    </label>
-                  </div>
-                  <div class="grid grid-cols-2 gap-4">
-                    <div class="edit-cell"><label for="tax-amount">{{ t.taxAmount }}</label><input id="tax-amount" type="number" v-model="regTax" :readonly="!isCustomTax"></div>
-                    <div class="edit-cell"><label for="purchase-deed">{{ t.purchaseDeed }}</label><input id="purchase-deed" type="number" step="0.01" v-model="purchaseDeed"></div>
-                    <div class="edit-cell"><label for="mortgage-deed">{{ t.mortgageDeed }}</label><input id="mortgage-deed" type="number" step="0.01" v-model="mortgageDeed"></div>
-                    <div class="edit-cell"><label for="selling-costs">{{ t.sellingCosts }}</label><input id="selling-costs" type="number" v-model="sellingCosts"></div>
-                  </div>
-                  <p class="hint">{{ t.deedHint[0] }} <a :href="BE_RULES.deeds.source" target="_blank" rel="noopener" class="underline">{{ t.deedHint[1] }}</a> {{ t.deedHint[2] }}</p>
-                </div>
+                <component :is="country.CostInputs" :costs="costs" :t="t" :lang="lang">
+                  <div class="edit-cell"><label for="selling-costs">{{ t.sellingCosts }}</label><input id="selling-costs" type="number" v-model="sellingCosts"></div>
+                </component>
               </div>
             </div>
           </div>
@@ -300,7 +214,7 @@ watch(
               <p class="summary-footer">{{ t.upfrontParts }}</p>
               <div class="custom-tooltip w-full !bottom-4">
                 <p class="font-black mb-1 uppercase text-[9px] text-indigo-400">{{ t.cashBreakdown }}</p>
-                {{ t.cashText(format(upfrontDeposit), format(regTax), format(buyingCosts - regTax)) }}
+                {{ t.cashText(format(upfrontDeposit), format(num(costs.tax)), format(buyingCosts - num(costs.tax))) }}
               </div>
             </div>
             
@@ -445,75 +359,3 @@ watch(
     </div>
   </div>
 </template>
-
-<style scoped>
-/* --- SMART TOOLTIP SYSTEM --- */
-.custom-tooltip { @apply invisible opacity-0 absolute bottom-full left-1/2 -translate-x-1/2 mb-3 w-56 p-4 bg-slate-900/95 backdrop-blur-md text-white text-[11px] leading-relaxed rounded-2xl shadow-2xl transition-all duration-200 z-50 pointer-events-none border border-white/10 font-sans font-medium text-left normal-case tracking-normal; transform: translate(-50%, 10px); }
-.custom-tooltip::after { content: ''; @apply absolute top-full left-1/2 -translate-x-1/2 border-8 border-transparent border-t-slate-900/95; }
-.group:hover .custom-tooltip { @apply visible opacity-100; transform: translate(-50%, 0); }
-.glass-panel, .control-card, .tax-card, .summary-card-dark { overflow: visible !important;}
-
-/* --- LOGO & TYPOGRAPHY --- */
-.logo-animate { transition: transform 0.3s ease; }
-.group:hover .logo-animate { transform: translateY(-2px); }
-.brand-header { font-family: 'Playfair Display', serif; @apply text-5xl font-black text-slate-900 transition-colors; }
-.brand-sub { @apply text-[11px] font-black text-slate-400 uppercase tracking-[0.3em] mt-2; }
-.fancy-title { font-family: 'Playfair Display', serif; @apply text-2xl font-bold text-slate-800 flex items-center gap-3; }
-.fancy-title-large { font-family: 'Playfair Display', serif; @apply text-3xl font-bold text-slate-800; }
-
-/* --- NAVIGATION --- */
-.country-nav { @apply flex p-1 bg-white rounded-xl shadow-lg border border-slate-100; }
-.country-btn { @apply flex items-center gap-2 px-4 py-2 rounded-lg text-[10px] font-bold uppercase tracking-widest text-slate-500 transition-all; }
-.country-btn.active { @apply bg-indigo-600 text-white shadow-md shadow-indigo-200; }
-
-/* --- CARDS & PANELS --- */
-.glass-panel { @apply bg-white backdrop-blur-3xl rounded-[3rem] shadow-[0_25px_50px_-12px_rgba(0,0,0,0.08)] border border-white relative; }
-.glass-panel-flat { @apply bg-white rounded-[3.5rem] shadow-2xl border border-slate-50; }
-.panel-tag { @apply absolute -top-3 left-10 px-4 py-1 bg-indigo-600 text-white text-[9px] font-black uppercase tracking-widest rounded-full; }
-
-/* --- INPUTS --- */
-.value-hero { @apply p-8 bg-slate-50 rounded-[2.5rem] border border-transparent focus-within:border-indigo-100 transition-all; }
-.value-hero label { @apply text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-2; }
-.currency { font-family: 'Playfair Display', serif; @apply text-4xl font-bold text-indigo-600 mr-3; }
-.hero-input { font-family: 'Playfair Display', serif; @apply w-full min-w-0 bg-transparent text-4xl sm:text-5xl font-black outline-none text-slate-900; }
-.control-card { @apply p-6 bg-white rounded-3xl border border-slate-100; }
-.inline-input { @apply bg-transparent outline-none ml-1 text-right; }
-.input-cell { @apply flex flex-col p-4 bg-slate-50 rounded-2xl border border-transparent transition-all hover:bg-white hover:border-slate-100; }
-.input-cell label { @apply text-[9px] font-black text-slate-500 uppercase mb-1; }
-.input-cell input { @apply bg-transparent font-bold text-lg outline-none text-slate-900; }
-.tax-card { @apply p-8 bg-indigo-50/30 rounded-[2.5rem] border border-indigo-100; }
-.select-field { @apply flex-grow p-3 bg-white rounded-xl text-xs font-bold shadow-sm outline-none text-slate-900; }
-.select-field-sm { @apply w-20 p-3 bg-white rounded-xl text-xs font-black shadow-sm outline-none text-center text-slate-900; }
-.edit-cell { @apply flex flex-col gap-1; }
-.edit-cell label { @apply text-[9px] font-black text-indigo-400 uppercase; }
-.edit-cell input { @apply w-full bg-white p-3 rounded-xl text-xs font-black outline-none shadow-sm text-slate-900; }
-
-/* --- RESULTS --- */
-.summary-card-dark { background: linear-gradient(135deg, #334155 0%, #1e293b 100%); @apply p-10 rounded-[3rem] text-white shadow-2xl relative overflow-visible border border-slate-600/50; }
-.summary-card-light { @apply bg-white p-10 rounded-[3rem] shadow-xl border border-slate-100; }
-.summary-label { @apply text-[10px] font-black text-indigo-400 uppercase tracking-[0.2em] flex items-center gap-2; }
-.summary-label-indigo { @apply text-[10px] font-black text-indigo-600 uppercase tracking-[0.2em] flex items-center gap-2; }
-.summary-value { font-family: 'Playfair Display', serif; @apply text-5xl font-bold mt-4 tracking-tight; font-variant-numeric: tabular-nums; }
-.summary-value-dark { font-family: 'Playfair Display', serif; @apply text-5xl font-bold mt-4 text-slate-900 tracking-tight; font-variant-numeric: tabular-nums; }
-.summary-footer { @apply mt-6 pt-6 border-t border-white/10 text-[10px] opacity-40 uppercase font-bold; }
-.summary-footer-dark { @apply mt-6 pt-6 border-t border-slate-100 text-[10px] text-slate-400 uppercase font-bold; }
-
-/* --- ANALYTICS --- */
-.highlight-box { @apply p-8 bg-slate-50 rounded-[2.5rem] border border-dashed border-slate-200; }
-.progress-track { @apply w-full flex rounded-full overflow-hidden bg-slate-100 shadow-inner transition-all duration-500; }
-.bar-equity { @apply bg-indigo-600 h-full shadow-[0_0_15px_rgba(79,70,229,0.4)]; }
-.bar-interest { @apply bg-rose-500 h-full; }
-.cost-stat { @apply flex items-center gap-5; }
-.hint { @apply text-[11px] leading-relaxed text-slate-500 font-medium; }
-.tiny-label { @apply text-[10px] font-black text-slate-400 uppercase block; }
-.stat-num { font-family: 'Playfair Display', serif; @apply text-2xl font-bold text-slate-900; font-variant-numeric: tabular-nums; }
-.stat-num-rose { font-family: 'Playfair Display', serif; @apply text-2xl font-bold text-rose-500; font-variant-numeric: tabular-nums; }
-.icon-circle-rose { @apply w-14 h-14 rounded-2xl bg-rose-50 flex items-center justify-center text-rose-500; }
-.icon-circle-slate { @apply w-14 h-14 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400; }
-.range-slider { @apply appearance-none w-full h-2 bg-slate-100 rounded-full outline-none; }
-.range-slider::-webkit-slider-thumb { @apply appearance-none w-7 h-7 bg-indigo-600 rounded-full border-4 border-white shadow-xl cursor-pointer hover:scale-110 transition-transform; }
-.glossary-panel { @apply p-10 md:p-14 rounded-[3.5rem] bg-white border border-slate-100 mt-2 shadow-sm; }
-.glossary-text { @apply text-slate-500 text-[12px] leading-relaxed font-medium; }
-.glossary-header { @apply text-[10px] font-black mb-5 uppercase text-slate-400 tracking-[0.3em] flex items-center gap-2; }
-.support-btn { @apply inline-flex items-center gap-3 px-8 py-4 rounded-2xl bg-indigo-600 text-white text-sm font-bold shadow-lg transition-colors hover:bg-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-600; }
-</style>

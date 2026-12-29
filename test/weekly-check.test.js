@@ -9,6 +9,7 @@ test('dates are read in every feed language', () => {
     assert.equal(toDay('mer, 03 juin 2026 11:00:00 +0100'), '2026-06-03')
     assert.equal(toDay('ven, 03 juil 2026 11:00:00 +0100'), '2026-07-03')
     assert.equal(toDay('2026-12-21T09:02:14+01:00'), '2026-12-21')
+    assert.equal(toDay('5. Mär 2026'.replace('.', '')), '2026-03-05')
     assert.equal(toDay('soon'), null)
 })
 
@@ -26,6 +27,7 @@ test('only headlines for home buyers are kept', () => {
     assert.ok(isRelevant('Registratierechten stijgen in 2027', 'nl'))
     assert.ok(isRelevant('Droit d’enregistrement à 3% en Wallonie', 'fr'))
     assert.ok(isRelevant('2025: an excellent year for mortgage lending', 'en'))
+    assert.ok(isRelevant('Reform der Registrierungsgebühren bestätigt', 'de'))
     assert.ok(!isRelevant('Je testament opstellen met AI?', 'nl'))
     assert.ok(!isRelevant('Payment fraud rises by 35%', 'en'))
 })
