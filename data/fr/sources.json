@@ -1,0 +1,118 @@
+{
+    "rules": [
+        {
+            "id": "transfer-tax",
+            "kind": "page",
+            "official": true,
+            "url": "https://bofip.impots.gouv.fr/bofip/3311-PGP.html",
+            "source": "BOFiP",
+            "label": {
+                "en": "Transfer tax on existing homes",
+                "nl": "Belasting bij de aankoop van een bestaande woning",
+                "fr": "Droits de mutation à titre onéreux",
+                "de": "Grunderwerbsteuer für bestehende Wohnungen"
+            }
+        },
+        {
+            "id": "notary-fees",
+            "kind": "page",
+            "official": true,
+            "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F17701",
+            "source": "Service-Public",
+            "label": {
+                "en": "Notary’s fee table",
+                "nl": "Honorarium van de notaris",
+                "fr": "Émoluments du notaire",
+                "de": "Honorartabelle der Notare"
+            }
+        },
+        {
+            "id": "zero-rate-loan",
+            "kind": "page",
+            "official": true,
+            "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F10871",
+            "source": "Service-Public",
+            "label": {
+                "en": "Interest-free loan (PTZ)",
+                "nl": "Renteloze lening (PTZ)",
+                "fr": "Prêt à taux zéro (PTZ)",
+                "de": "Zinsloser Kredit (PTZ)"
+            }
+        },
+        {
+            "id": "early-repayment",
+            "kind": "page",
+            "official": true,
+            "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1669",
+            "source": "Service-Public",
+            "label": {
+                "en": "Early repayment fee",
+                "nl": "Vergoeding voor vervroegde terugbetaling",
+                "fr": "Indemnités de remboursement anticipé",
+                "de": "Vorfälligkeitsentschädigung"
+            }
+        },
+        {
+            "id": "gain-tax",
+            "kind": "page",
+            "official": true,
+            "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F10864",
+            "source": "Service-Public",
+            "label": {
+                "en": "Tax on the profit of a sale",
+                "nl": "Belasting op de winst bij verkoop",
+                "fr": "Impôt sur la plus-value immobilière",
+                "de": "Steuer auf den Verkaufsgewinn"
+            }
+        }
+    ],
+    "news": [
+        {
+            "id": "insee-fr",
+            "kind": "rss",
+            "lang": "fr",
+            "name": "Insee",
+            "url": "https://www.insee.fr/fr/flux/1"
+        },
+        {
+            "id": "vie-publique-fr",
+            "kind": "rss",
+            "lang": "fr",
+            "name": "Vie publique",
+            "url": "https://www.vie-publique.fr/lois-feeds.xml"
+        },
+        {
+            "id": "inc-fr",
+            "kind": "rss",
+            "lang": "fr",
+            "name": "Institut national de la consommation",
+            "url": "https://www.inc-conso.fr/rss.xml"
+        }
+    ],
+    "reminders": [
+        {
+            "id": "department-rates-2027",
+            "from": "2027-01-04",
+            "title": "French department tax rates and the budget law for 2027",
+            "text": "1. Departments can change their transfer tax rate on 1 January 2027. Compare the newest table of the tax office (impots.gouv.fr, \"droits d'enregistrement\", PDF, or the copy on data.gouv.fr) with `departments` in src/countries/fr/rules.js, and update `ratesFrom`. The table was only read as a copy, because impots.gouv.fr was closed for maintenance on 29 December 2026: check Morbihan (56) in the original, because one website shows 4.5% there. 2. Check on conseil-constitutionnel.fr and legifrance.gouv.fr whether the budget law for 2027 is published, and update the PTZ guide and data/fr/announcements.json. The weekly check cannot read these pages."
+        },
+        {
+            "id": "usury-2027-q2",
+            "from": "2027-03-29",
+            "title": "French legal maximum rates (taux d'usure) change on 1 April 2027",
+            "text": "The maximum rates change every quarter, and the weekly check cannot read the page of the Banque de France. Update `usury` in src/countries/fr/rules.js, and the dates in src/countries/fr/texts.js (usuryHint) and guides.js (usuryTable). Then move this reminder in data/fr/sources.json to the next quarter, with a new id."
+        },
+        {
+            "id": "ptz-april-2027",
+            "from": "2027-03-22",
+            "title": "The French interest-free loan (PTZ) should widen on 1 April 2027",
+            "text": "If the budget law for 2027 is in force, buyers under 35 can get a PTZ for an existing home in zones A and B1 too. Update `zeroRateLoan` in src/countries/fr/rules.js and the \"support\" guide. Also check the price list and the refund share of Crédit Logement (creditlogement.fr), which the weekly check cannot read."
+        },
+        {
+            "id": "notary-and-tax-2028",
+            "from": "2028-02-14",
+            "title": "French notary fees and transfer tax change in 2028",
+            "text": "The notary fee table ends on 29 February 2028, and the temporary increase of the transfer tax ends on 31 March 2028. Update `notaryFees`, `transferTax` and `departments` in src/countries/fr/rules.js, and the dates in the \"costs\" guide."
+        }
+    ]
+}

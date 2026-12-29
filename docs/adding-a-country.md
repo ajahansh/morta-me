@@ -9,7 +9,7 @@ Belgium (`src/countries/be/`, `data/be/`) is the example to copy. Below, `xx` is
 | File | What it holds |
 |---|---|
 | `src/countries/xx/rules.js` | Rates and fees as plain data, each with a source and the date it applies from, and the functions that use them. |
-| `src/countries/xx/costs.js` | `useCosts(price, loan, { rate, years })`: the country's own inputs and sums. |
+| `src/countries/xx/costs.js` | `useCosts(price, loan, { rate, years, adminFee })`: the country's own inputs and sums. |
 | `src/countries/xx/CostInputs.vue` | Shows those inputs. |
 | `src/countries/xx/texts.js` | Calculator texts per language. They are added to `src/i18n.js` and may replace a text there. |
 | `src/countries/xx/guides.js` | The guides per language. Take amounts from `rules.js`, so they cannot differ from the calculator. |
@@ -28,8 +28,9 @@ Files that the tests read (`rules`, `texts`, `guides`, `pages`) need `.js` in th
 - `askRounding`: `true` shows the choice between two ways to round. It then needs the text `roundingHint`. If the choice only changes the monthly rate, set `roundsPayment: false` and replace the texts `rounding`, `exact` and `rounded`, as Luxembourg does.
 - `askRepayment`: `true` lets the visitor choose between an annuity and a linear loan, as in the Netherlands. It then needs the texts `repayment`, `annuity`, `linear`, `annuityHint`, `linearHint` and `lastPayment`.
 - `maxLoanShare`: the end of the loan slider, as a share of the price. The default is 1.
+- `maxYears`: the end of the slider for the duration. The default is 30.
 - `earlyRepaymentFee({ balance, monthlyRate, annualRate, years })`: the fee in euros when the loan is repaid after `years`.
-- `useCosts(price, loan, { rate, years })`: gets computed numbers and returns `reactive({ tax, fees, … })`. The calculator reads `tax` and `fees` (all deeds, without the bank's admin fee), and `dueOnSale(years)` if the country has it: euros to pay back when the home is sold after `years`, such as a tax credit. A country where interest lowers the income tax can add `taxRelief({ table, adminFee })`, which returns `{ perYear, once }` in euros, or null when there is no relief. It then needs the texts `netMonthly` and `reliefHint`. The rest is for `CostInputs.vue`.
+- `useCosts(price, loan, { rate, years, adminFee })`: gets computed numbers and returns `reactive({ tax, fees, … })`. The calculator reads `tax` and `fees` (all deeds, without the bank's admin fee), and `dueOnSale(years)` if the country has it: euros to pay back when the home is sold after `years`, such as a tax credit, or a negative amount that the owner gets back. A country where interest lowers the income tax can add `taxRelief({ table, adminFee })`, which returns `{ perYear, once }` in euros, or null when there is no relief. It then needs the texts `netMonthly` and `reliefHint`. A country where banks ask for insurance on the loan can add `insurance`, in euros per month, with the text `withInsurance`. A country that taxes the profit on a sale can add `priceBeforeTax(needed, years, sellingCosts)`, which returns the sale price that leaves `needed` after that tax. The rest is for `CostInputs.vue`.
 - `CostInputs`: gets `costs`, `t` and `lang`. Put its `<slot />` where the selling costs belong.
 - `texts`, `guides` and `news`, as in `be/index.js`.
 

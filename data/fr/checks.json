@@ -1,0 +1,30 @@
+{
+    "rules": {
+        "transfer-tax": {
+            "lastOk": "2026-12-29"
+        },
+        "notary-fees": {
+            "lastOk": "2026-12-29"
+        },
+        "zero-rate-loan": {
+            "lastOk": "2026-12-29"
+        },
+        "early-repayment": {
+            "lastOk": "2026-12-29"
+        },
+        "gain-tax": {
+            "lastOk": "2026-12-29"
+        }
+    },
+    "news": {
+        "insee-fr": {
+            "lastOk": "2026-12-29"
+        },
+        "vie-publique-fr": {
+            "lastOk": "2026-12-29"
+        },
+        "inc-fr": {
+            "lastOk": "2026-12-29"
+        }
+    }
+}

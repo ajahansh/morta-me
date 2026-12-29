@@ -46,7 +46,9 @@ export function repaymentTable(loan, monthlyRate, months, rounding = 'exact', { 
 // Sale price at which the owner gets back everything paid, when selling after `years`.
 // `penaltyOn` gives the early repayment fee for what is still owed at that moment.
 // `taxRelief` is the income tax saved until then, in countries where interest is deductible.
-export function breakEven({ price, buyingCosts, sellingCosts, table, penaltyOn, years, rentSaved = 0, taxRelief = 0 }) {
+// `insurance` is the monthly price of an insurance on the loan. It counts together with the interest.
+// `beforeTax` turns the amount the owner needs into a sale price, in countries that tax the profit.
+export function breakEven({ price, buyingCosts, sellingCosts, table, penaltyOn, years, rentSaved = 0, taxRelief = 0, insurance = 0, beforeTax = (needed) => needed }) {
     const row = table[Math.min(years * 12, table.length) - 1]
     const balance = row?.balance ?? 0
     const interest = row?.interestSoFar ?? 0
@@ -56,7 +58,7 @@ export function breakEven({ price, buyingCosts, sellingCosts, table, penaltyOn, 
         years,
         interest,
         penalty,
-        withoutInterest,
-        withInterest: cents(withoutInterest + interest - taxRelief - rentSaved * 12 * years),
+        withoutInterest: beforeTax(withoutInterest),
+        withInterest: beforeTax(cents(withoutInterest + interest + insurance * Math.min(years * 12, table.length) - taxRelief - rentSaved * 12 * years)),
     }
 }
