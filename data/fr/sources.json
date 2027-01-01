@@ -93,8 +93,8 @@
         {
             "id": "department-rates-2027",
             "from": "2027-01-04",
-            "title": "French department tax rates and the budget law for 2027",
-            "text": "1. Departments can change their transfer tax rate on 1 January 2027. Compare the newest table of the tax office (impots.gouv.fr, \"droits d'enregistrement\", PDF, or the copy on data.gouv.fr) with `departments` in src/countries/fr/rules.js, and update `ratesFrom`. The table was only read as a copy, because impots.gouv.fr was closed for maintenance on 29 December 2026: check Morbihan (56) in the original, because one website shows 4.5% there. 2. Check on conseil-constitutionnel.fr and legifrance.gouv.fr whether the budget law for 2027 is published, and update the PTZ guide and data/fr/announcements.json. The weekly check cannot read these pages."
+            "title": "French department tax rates for 2027",
+            "text": "Departments could change their transfer tax rate on 1 January 2027. Compare the newest table of the tax office (impots.gouv.fr, \"droits d'enregistrement\", PDF, or the copy on data.gouv.fr) with `departments` in src/countries/fr/rules.js, and update `ratesFrom`. Look first at the 12 departments below 5%. Then remove \"not yet confirmed for 2027\" from nextHint and otherHint in texts.js and from the \"costs\" guide. The current table was only read as a copy: check Morbihan (56) in the original, because one website shows 4.5% there."
         },
         {
             "id": "usury-2027-q2",
@@ -105,8 +105,8 @@
         {
             "id": "ptz-april-2027",
             "from": "2027-03-22",
-            "title": "The French interest-free loan (PTZ) should widen on 1 April 2027",
-            "text": "If the budget law for 2027 is in force, buyers under 35 can get a PTZ for an existing home in zones A and B1 too. Update `zeroRateLoan` in src/countries/fr/rules.js and the \"support\" guide. Also check the price list and the refund share of Crédit Logement (creditlogement.fr), which the weekly check cannot read."
+            "title": "The French interest-free loan (PTZ) widens on 1 April 2027",
+            "text": "For offers from 1 April 2027 the zone no longer matters for an existing home with renovation work when every borrower is under 35 (law 2026-1330, article 20). Add the amounts for zones A and B1 to `zeroRateLoan` in src/countries/fr/rules.js and update the \"support\" guide. Also check the price list and the refund share of Crédit Logement (creditlogement.fr), which the weekly check cannot read."
         },
         {
             "id": "notary-and-tax-2028",

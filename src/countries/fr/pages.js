@@ -19,10 +19,10 @@ export default [
     {
         id: 'costs',
         view: 'guide',
-        en: { slug: 'notary-costs', title: 'Notary costs in France 2027: tax by department | MortaMe', description: 'What do you pay on top of the price of an existing home in France? Transfer tax by department, notary’s fee and loan costs, with worked amounts.' },
-        nl: { slug: 'notariskosten', title: 'Notariskosten in Frankrijk 2027: belasting en honorarium | MortaMe', description: 'Wat betaal je bovenop de prijs van een bestaande woning in Frankrijk? Belasting per departement, notaris en leenkosten, met voorbeelden.' },
-        fr: { slug: 'frais-de-notaire', title: 'Frais de notaire 2027 dans l’ancien par département | MortaMe', description: 'Combien payez-vous en plus du prix dans l’ancien ? Droits de mutation par département, émoluments du notaire et frais de prêt, avec exemples.' },
-        de: { slug: 'notarkosten', title: 'Notarkosten in Frankreich 2027: Steuer und Honorar | MortaMe', description: 'Was zahlen Sie zusätzlich zum Preis einer bestehenden Wohnung in Frankreich? Steuer je Département, Notar und Kreditkosten, mit Beispielen.' },
+        en: { slug: 'notary-costs', title: 'Notary costs in France: tax by department | MortaMe', description: 'What do you pay on top of the price of an existing home in France? Transfer tax by department, notary’s fee and loan costs, with worked amounts.' },
+        nl: { slug: 'notariskosten', title: 'Notariskosten in Frankrijk: belasting en honorarium | MortaMe', description: 'Wat betaal je bovenop de prijs van een bestaande woning in Frankrijk? Belasting per departement, notaris en leenkosten, met voorbeelden.' },
+        fr: { slug: 'frais-de-notaire', title: 'Frais de notaire dans l’ancien par département | MortaMe', description: 'Combien payez-vous en plus du prix dans l’ancien ? Droits de mutation par département, émoluments du notaire et frais de prêt, avec exemples.' },
+        de: { slug: 'notarkosten', title: 'Notarkosten in Frankreich: Steuer und Honorar | MortaMe', description: 'Was zahlen Sie zusätzlich zum Preis einer bestehenden Wohnung in Frankreich? Steuer je Département, Notar und Kreditkosten, mit Beispielen.' },
     },
     {
         id: 'borrowing',
@@ -35,10 +35,10 @@ export default [
     {
         id: 'support',
         view: 'guide',
-        en: { slug: 'zero-rate-loan', title: 'PTZ 2027: the zero-rate loan for an existing home | MortaMe', description: 'Who gets the French interest-free loan (PTZ) for an existing home with renovation work, how much, and what is set to change on 1 April 2027.' },
+        en: { slug: 'zero-rate-loan', title: 'PTZ 2027: the zero-rate loan for an existing home | MortaMe', description: 'Who gets the French interest-free loan (PTZ) for an existing home with renovation work, how much, and what changes on 1 April 2027.' },
         nl: { slug: 'renteloze-lening', title: 'PTZ 2027: renteloze lening voor een bestaande woning | MortaMe', description: 'Wie krijgt in Frankrijk de renteloze lening (PTZ) voor een bestaande woning met verbouwing, hoeveel, en wat er op 1 april 2027 verandert.' },
-        fr: { slug: 'pret-a-taux-zero', title: 'PTZ 2027 dans l’ancien : conditions et montants | MortaMe', description: 'Qui a droit au prêt à taux zéro dans l’ancien avec travaux, pour quel montant, et ce qui doit changer au 1er avril 2027 pour les moins de 35 ans.' },
-        de: { slug: 'zinsloser-kredit', title: 'PTZ 2027: zinsloser Kredit für Bestandswohnungen | MortaMe', description: 'Wer erhält in Frankreich den zinslosen Kredit (PTZ) für eine bestehende Wohnung mit Renovierung, wie viel, und was sich am 1. April 2027 ändern soll.' },
+        fr: { slug: 'pret-a-taux-zero', title: 'PTZ 2027 dans l’ancien : conditions et montants | MortaMe', description: 'Qui a droit au prêt à taux zéro dans l’ancien avec travaux, pour quel montant, et ce qui change au 1er avril 2027 pour les moins de 35 ans.' },
+        de: { slug: 'zinsloser-kredit', title: 'PTZ 2027: zinsloser Kredit für Bestandswohnungen | MortaMe', description: 'Wer erhält in Frankreich den zinslosen Kredit (PTZ) für eine bestehende Wohnung mit Renovierung, wie viel, und was sich am 1. April 2027 ändert.' },
     },
     {
         id: 'selling',
