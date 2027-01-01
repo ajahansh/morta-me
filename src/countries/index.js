@@ -5,6 +5,7 @@
 // load          The rules, texts, guides and news, fetched only by the pages of that country.
 import be from './be/pages.js'
 import lu from './lu/pages.js'
+import nl from './nl/pages.js'
 
 const PREVIEW = import.meta.env?.VITE_PREVIEW === '1'
 
@@ -27,9 +28,11 @@ export const countries = [
     },
     {
         id: 'nl',
-        live: false,
+        live: true,
         names: { nl: 'Nederland', fr: 'Pays-Bas', en: 'Netherlands', de: 'Niederlande' },
         flag: 'linear-gradient(#ae1c28 33.3%, #fff 33.3% 66.6%, #21468b 66.6%)',
+        pages: nl,
+        load: () => import('./nl/index.js'),
     },
     {
         id: 'fr',

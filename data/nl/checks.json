@@ -1,0 +1,33 @@
+{
+    "rules": {
+        "transfer-tax": {
+            "lastOk": "2026-12-29"
+        },
+        "exemption": {
+            "lastOk": "2026-12-29"
+        },
+        "notional-rent": {
+            "lastOk": "2026-12-29"
+        },
+        "income-tax": {
+            "lastOk": "2026-12-29"
+        },
+        "guarantee": {
+            "lastOk": "2026-12-29"
+        },
+        "loan-to-value": {
+            "lastOk": "2026-12-29"
+        }
+    },
+    "news": {
+        "cbs-nl": {
+            "lastOk": "2026-12-29"
+        },
+        "afm-nl": {
+            "lastOk": "2026-12-29"
+        },
+        "cbs-en": {
+            "lastOk": "2026-12-29"
+        }
+    }
+}

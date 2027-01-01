@@ -19,14 +19,16 @@ export function instalment(loan, monthlyRate, months, rounding = 'exact') {
 }
 
 // Month-by-month table, in whole cents. The last instalment clears what is left.
-export function repaymentTable(loan, monthlyRate, months, rounding = 'exact') {
+// With `linear`, the same part of the loan is repaid every month, so the payment falls over time.
+export function repaymentTable(loan, monthlyRate, months, rounding = 'exact', { linear = false } = {}) {
     const pay = Math.round(instalment(loan, monthlyRate, months, rounding) * 100)
+    const fixedCapital = Math.round((loan > 0 ? loan : 0) * 100 / months)
     const rows = []
     let balance = Math.round((loan > 0 ? loan : 0) * 100)
     let interestSoFar = 0
     for (let month = 1; month <= months && balance > 0; month++) {
         const interest = Math.round(balance * monthlyRate)
-        const capital = month === months ? balance : Math.min(balance, pay - interest)
+        const capital = month === months ? balance : Math.min(balance, linear ? fixedCapital : pay - interest)
         balance -= capital
         interestSoFar += interest
         rows.push({
@@ -43,7 +45,8 @@ export function repaymentTable(loan, monthlyRate, months, rounding = 'exact') {
 
 // Sale price at which the owner gets back everything paid, when selling after `years`.
 // `penaltyOn` gives the early repayment fee for what is still owed at that moment.
-export function breakEven({ price, buyingCosts, sellingCosts, table, penaltyOn, years, rentSaved = 0 }) {
+// `taxRelief` is the income tax saved until then, in countries where interest is deductible.
+export function breakEven({ price, buyingCosts, sellingCosts, table, penaltyOn, years, rentSaved = 0, taxRelief = 0 }) {
     const row = table[Math.min(years * 12, table.length) - 1]
     const balance = row?.balance ?? 0
     const interest = row?.interestSoFar ?? 0
@@ -54,6 +57,6 @@ export function breakEven({ price, buyingCosts, sellingCosts, table, penaltyOn, 
         interest,
         penalty,
         withoutInterest,
-        withInterest: cents(withoutInterest + interest - rentSaved * 12 * years),
+        withInterest: cents(withoutInterest + interest - taxRelief - rentSaved * 12 * years),
     }
 }

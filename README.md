@@ -10,6 +10,7 @@ Unlike generic calculators, Morta.me is built to handle the specificities of Eur
 - **Belgian Compliance:** Built-in logic for the **3-month interest penalty** (wederbeleggingsvergoeding) capped by law.
 - **Regional Taxes:** Flanders (2%, or 3% for sales agreements from 1 January 2027), Wallonia (3%) and Brussels (first €200,000 exempt), plus the standard rates. All rates, sources and start dates are in `src/countries/be/rules.js`.
 - **Luxembourg:** 7% purchase tax less the €45,000 credit per buyer (Bëllegen Akt), and the legal notary fee table. Rates, sources and start dates are in `src/countries/lu/rules.js`.
+- **Netherlands:** transfer tax with the exemption for buyers under 35, the legal loan limit by income, National Mortgage Guarantee and the income tax relief on interest. Rates, sources and start dates are in `src/countries/nl/rules.js`. Dutch notaries set their own prices, so those are marked as estimates.
 - **Privacy First:** 100% client-side. No data ever leaves your browser. No authentication, no cookies, no tracking.
 
 ## 🚀 Getting Started
@@ -33,7 +34,7 @@ npm test
 
 ## 🌍 Countries and languages
 
-Country and language are separate choices. Belgium is live in Dutch, French, English and German. Luxembourg, the Netherlands, France and Germany follow. [Adding a country](docs/adding-a-country.md) explains the structure.
+Country and language are separate choices. Belgium, Luxembourg and the Netherlands are live in Dutch, French, English and German. France and Germany follow. [Adding a country](docs/adding-a-country.md) explains the structure.
 
 * `src/countries/<country>/` holds the rules, inputs, texts, guides and page list of one country.
 * `src/i18n.js`, `src/site-texts.js` and `src/contact.js` hold the texts that all countries share.

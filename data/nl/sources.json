@@ -1,0 +1,113 @@
+{
+    "rules": [
+        {
+            "id": "transfer-tax",
+            "kind": "page",
+            "official": true,
+            "url": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/prive/woning/overdrachtsbelasting/tarieven_overdrachtsbelasting/het_tarief_van_de_overdrachtbelasting",
+            "source": "Belastingdienst",
+            "label": {
+                "en": "Transfer tax rates",
+                "nl": "Tarieven van de overdrachtsbelasting",
+                "fr": "Taux des droits de mutation",
+                "de": "Sätze der Grunderwerbsteuer"
+            }
+        },
+        {
+            "id": "exemption",
+            "kind": "page",
+            "official": true,
+            "url": "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/prive/woning/overdrachtsbelasting/startersvrijstelling/startersvrijstelling",
+            "source": "Belastingdienst",
+            "label": {
+                "en": "Transfer tax exemption for buyers under 35",
+                "nl": "Startersvrijstelling voor de overdrachtsbelasting",
+                "fr": "Exonération pour les acheteurs de moins de 35 ans",
+                "de": "Befreiung für Käufer unter 35"
+            }
+        },
+        {
+            "id": "notional-rent",
+            "kind": "page",
+            "official": true,
+            "url": "https://www.belastingdienst.nl/wps/wcm/connect/nl/koopwoning/content/hoe-werkt-eigenwoningforfait",
+            "source": "Belastingdienst",
+            "label": {
+                "en": "Amount added to income for your own home",
+                "nl": "Eigenwoningforfait",
+                "fr": "Montant ajouté aux revenus pour votre logement (eigenwoningforfait)",
+                "de": "Betrag, der für die eigene Wohnung zum Einkommen kommt (eigenwoningforfait)"
+            }
+        },
+        {
+            "id": "income-tax",
+            "kind": "page",
+            "official": true,
+            "url": "https://www.belastingdienst.nl/wps/wcm/connect/nl/voorlopige-aanslag/content/voorlopige-aanslag-tarieven-en-heffingskortingen",
+            "source": "Belastingdienst",
+            "label": {
+                "en": "Income tax rates and credits",
+                "nl": "Belastingtarieven en heffingskortingen",
+                "fr": "Taux d’impôt et crédits d’impôt",
+                "de": "Steuersätze und Steuergutschriften"
+            }
+        },
+        {
+            "id": "guarantee",
+            "kind": "page",
+            "official": true,
+            "url": "https://www.rijksoverheid.nl/vraag-en-antwoord/huis-kopen/maximaal-bedrag-hypotheek-ngh",
+            "source": "Rijksoverheid",
+            "label": {
+                "en": "National Mortgage Guarantee (NHG)",
+                "nl": "Nationale Hypotheek Garantie (NHG)",
+                "fr": "Garantie nationale NHG",
+                "de": "Nationale Garantie NHG"
+            }
+        },
+        {
+            "id": "loan-to-value",
+            "kind": "page",
+            "official": true,
+            "url": "https://www.volkshuisvestingnederland.nl/onderwerpen/huren-en-wonen/tijdelijke-regeling-hypothecair-krediet/maximale-hypotheek-op-basis-van-woningwaarde-ltv",
+            "source": "Volkshuisvesting Nederland",
+            "label": {
+                "en": "Highest loan by value of the home",
+                "nl": "Maximale hypotheek op basis van de woningwaarde",
+                "fr": "Prêt maximal selon la valeur du logement",
+                "de": "Höchster Kredit nach Wohnungswert"
+            }
+        }
+    ],
+    "news": [
+        {
+            "id": "cbs-nl",
+            "kind": "rss",
+            "lang": "nl",
+            "name": "CBS",
+            "url": "https://www.cbs.nl/nl-nl/rss-feeds/bouwen-en-wonen"
+        },
+        {
+            "id": "afm-nl",
+            "kind": "rss",
+            "lang": "nl",
+            "name": "AFM",
+            "url": "https://www.afm.nl/nl-nl/rss"
+        },
+        {
+            "id": "cbs-en",
+            "kind": "rss",
+            "lang": "en",
+            "name": "Statistics Netherlands (CBS)",
+            "url": "https://www.cbs.nl/en-gb/rss-feeds/bouwen-en-wonen"
+        }
+    ],
+    "reminders": [
+        {
+            "id": "yearly-amounts-2028",
+            "from": "2027-12-20",
+            "title": "Dutch amounts change on 1 January 2028",
+            "text": "Most Dutch amounts change every 1 January. Update src/countries/nl/rules.js for 2028: exemption limit (655,000 is already known), income tax and credits, eigenwoningforfait, NHG limit, Kadaster fee, and the loan table (search officielebekendmakingen.nl for \"Wijzigingsregeling hypothecair krediet 2028\"). The weekly check does not read the loan table or the Kadaster fees. Also check the amounts written in texts.js, guides.js and pages.js, and set `year`. Then move this reminder in data/nl/sources.json to the next year."
+        }
+    ]
+}

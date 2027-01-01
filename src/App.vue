@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed, watch, reactive } from 'vue'
-import { instalment, repaymentTable, breakEven } from './mortgage'
+import { repaymentTable, breakEven } from './mortgage'
 import { useCountry } from './country'
 import { messages } from './i18n'
 import { euro, euroCents, percent } from './format'
@@ -36,6 +36,7 @@ const loanAmount = ref(start.loan)
 const durationYears = ref(start.years)
 const annualRate = ref(start.rate)
 const rounding = ref('exact')
+const linear = ref(false) // Only some countries offer this choice (askRepayment).
 const adminFees = ref(start.adminFee)
 const sellingCosts = ref(start.sellingCosts)
 const saleYear = ref(5)
@@ -47,7 +48,10 @@ const maxLoanShare = country.maxLoanShare ?? 1
 const paymentRounding = computed(() => country.roundsPayment === false ? 'exact' : rounding.value)
 
 // Taxes and deeds differ in every country, so the country brings its own inputs and its own sums.
-const costs = country.useCosts(computed(() => num(propertyPrice.value)), computed(() => num(loanAmount.value)))
+const costs = country.useCosts(computed(() => num(propertyPrice.value)), computed(() => num(loanAmount.value)), {
+  rate: computed(() => num(annualRate.value)),
+  years: durationYears,
+})
 
 // The loan keeps its share of the price when the price changes.
 const loanShare = ref(loanAmount.value / propertyPrice.value)
@@ -62,12 +66,22 @@ watch(durationYears, (years) => { if (saleYear.value > years) saleYear.value = y
 // --- MATH & FINANCIALS ---
 const totalMonths = computed(() => durationYears.value * 12)
 const monthlyRate = computed(() => country.monthlyRate(num(annualRate.value), rounding.value))
-const table = computed(() => repaymentTable(num(loanAmount.value), monthlyRate.value, totalMonths.value, paymentRounding.value))
-const monthlyPayment = computed(() => instalment(num(loanAmount.value), monthlyRate.value, totalMonths.value, paymentRounding.value))
+const table = computed(() => repaymentTable(num(loanAmount.value), monthlyRate.value, totalMonths.value, paymentRounding.value, { linear: linear.value }))
+const monthlyPayment = computed(() => table.value[0]?.payment ?? 0) // The first one. It only changes over time for a linear loan.
 const totalInterestPaid = computed(() => table.value.at(-1)?.interestSoFar ?? 0)
 const firstInterest = computed(() => table.value[0]?.interest ?? 0)
 const firstCapital = computed(() => table.value[0]?.capital ?? 0)
 const share = (part) => monthlyPayment.value > 0 ? (part / monthlyPayment.value) * 100 : 0
+
+const averageInterest = computed(() => totalInterestPaid.value > 0 ? totalInterestPaid.value / (num(loanAmount.value) + totalInterestPaid.value) : 0)
+
+// Income tax saved because interest is deductible, in countries that have this: { perYear: [], once }.
+const taxRelief = computed(() => costs.taxRelief?.({ table: table.value, adminFee: num(adminFees.value) }) ?? null)
+const reliefUntil = (years) => taxRelief.value ? taxRelief.value.once + taxRelief.value.perYear.slice(0, years).reduce((sum, v) => sum + v, 0) : 0
+const netFirstYear = computed(() => {
+  const paid = table.value.slice(0, 12).reduce((sum, row) => sum + row.payment, 0)
+  return (paid - (taxRelief.value?.perYear[0] ?? 0)) / 12
+})
 
 const buyingCosts = computed(() => num(costs.tax) + num(costs.fees) + num(adminFees.value))
 const upfrontDeposit = computed(() => num(propertyPrice.value) - num(loanAmount.value))
@@ -82,6 +96,7 @@ const breakEvenAt = (years) => breakEven({
   penaltyOn: (balance) => country.earlyRepaymentFee({ balance, monthlyRate: monthlyRate.value, annualRate: num(annualRate.value), years }),
   years,
   rentSaved: num(rentSaved.value),
+  taxRelief: reliefUntil(years),
 })
 const sale = computed(() => breakEvenAt(saleYear.value))
 const saleRows = computed(() => [1, 2, 3, 5, 10, 15, 20, 25, 30].filter(y => y <= durationYears.value).map(breakEvenAt))
@@ -174,6 +189,13 @@ watch(
                     </div>
 
                     <div class="input-cell"><label for="admin-fee">{{ t.adminFee }}</label><input id="admin-fee" type="number" v-model="adminFees"></div>
+                    <div v-if="country.askRepayment" class="input-cell">
+                      <label for="repayment">{{ t.repayment }}</label>
+                      <select id="repayment" v-model="linear" class="bg-transparent font-bold text-sm outline-none text-slate-900 p-0 -mx-1.5 w-[calc(100%+0.75rem)]">
+                        <option :value="false">{{ t.annuity }}</option>
+                        <option :value="true">{{ t.linear }}</option>
+                      </select>
+                    </div>
                     <div v-if="country.askRounding" class="input-cell">
                       <label for="rounding">{{ t.rounding }}</label>
                       <select id="rounding" v-model="rounding" class="bg-transparent font-bold text-sm outline-none text-slate-900 w-full">
@@ -182,6 +204,7 @@ watch(
                       </select>
                     </div>
                   </div>
+                  <p v-if="country.askRepayment" class="hint mt-4">{{ linear ? t.linearHint : t.annuityHint }}</p>
                   <p v-if="country.askRounding" class="hint mt-4">{{ t.roundingHint }}</p>
                   <p v-if="loanTooHigh" class="mt-4 text-xs font-bold text-rose-600" role="alert">{{ t.loanTooHigh }}</p>
                 </div>
@@ -226,6 +249,8 @@ watch(
               <p class="summary-footer-dark">
                 {{ t.fixedRate(percent(num(annualRate) / 100, lang), totalMonths) }}
               </p>
+              <p v-if="taxRelief" class="mt-3 text-sm font-bold text-indigo-600">{{ t.netMonthly(format(netFirstYear)) }}</p>
+              <p v-if="linear" class="hint mt-2">{{ t.lastPayment(formatDec(table.at(-1)?.payment ?? 0)) }}</p>
             </div>
           </div>
 
@@ -274,7 +299,7 @@ watch(
                     <div class="text-indigo-600"> {{ t.loanRepaid }} <span class="block text-lg font-serif">{{ formatDec(firstCapital) }}</span></div>
                     <div class="text-rose-500 text-right"> {{ t.interest }} <span class="block text-lg font-serif">{{ formatDec(firstInterest) }}</span></div>
                   </div>
-                  <p class="hint">{{ t.interestHint(percent(Math.round(share(totalInterestPaid / totalMonths)) / 100, lang)) }}</p>
+                  <p class="hint">{{ t.interestHint(percent(Math.round(averageInterest * 100) / 100, lang)) }}</p>
                 </div>
               </div>
             </div>
@@ -292,6 +317,7 @@ watch(
                   </tr>
                 </tbody>
               </table>
+              <p v-if="taxRelief" class="hint mt-3">{{ t.reliefHint }}</p>
               <p v-if="rentSaved > 0" class="hint mt-3">{{ t.rentHint }}</p>
             </div>
             <div class="pt-10 border-t grid sm:grid-cols-2 gap-10">
