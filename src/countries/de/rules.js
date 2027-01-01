@@ -1,7 +1,7 @@
 // German rates and fees as plain data, each with a source and the date it applies from.
 // Nothing here is borrowed from another country. Amounts that no rule fixes are in ESTIMATES.
 export const DE_RULES = {
-    checkedOn: '2026-12-29',
+    checkedOn: '2027-01-01',
 
     // Grunderwerbsteuer. Each state sets its own rate. The day of the notarised contract decides which rate applies.
     transferTax: {

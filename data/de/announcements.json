@@ -1,5 +1,16 @@
 [
     {
+        "date": "2027-01-01",
+        "url": "https://www.recht.bund.de/bgbl/1/2026/408/regelungstext.pdf?__blob=publicationFile&v=1",
+        "source": "Bundesgesetzblatt",
+        "title": {
+            "en": "Energy-saving work on a home you live in: the tax reduction falls from 20% to 15% of the cost, at most €30,000",
+            "nl": "Energiebesparende werken aan je eigen woning: de belastingkorting daalt van 20% naar 15% van de kosten, hoogstens € 30.000",
+            "fr": "Travaux d’économie d’énergie dans votre logement : la réduction d’impôt passe de 20 % à 15 % du coût, au plus 30 000 €",
+            "de": "Energetische Sanierung des selbst bewohnten Eigenheims: Der Steuerbonus sinkt von 20 % auf 15 % der Kosten, höchstens 30.000 €"
+        }
+    },
+    {
         "date": "2026-12-23",
         "url": "https://www.recht.bund.de/bgbl/1/2026/408/regelungstext.pdf?__blob=publicationFile&v=1",
         "source": "Bundesgesetzblatt",
