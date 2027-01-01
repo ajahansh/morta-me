@@ -1,12 +1,12 @@
 // French rates and fees as plain data, each with a source and the date it applies from.
 // Nothing here is borrowed from another country. Amounts that no rule fixes are in ESTIMATES.
 export const FR_RULES = {
-    checkedOn: '2026-12-29',
+    checkedOn: '2027-01-01',
 
     // "Droits de mutation à titre onéreux" on an existing home. The day of the deed decides which rate applies.
     transferTax: {
         source: 'https://bofip.impots.gouv.fr/bofip/3311-PGP.html',
-        ratesFrom: '2026-06-01', // The newest table of the tax office (DGFiP) on the day of our check.
+        ratesFrom: '2026-06-01', // The newest table we could find on 1 January 2027. Not confirmed for 2027: departments could change their rate on that day.
         until: '2028-03-31', // From 1 April 2028 the departments go back to their rate of 31 January 2025.
         // The table of the tax office, as open data: https://www.data.gouv.fr/datasets/frais-de-notaire-taux-des-droits-de-mutation-par-departement
         // Checked against https://www.mesfraisnotaire.fr/taux-dmto-departement
@@ -84,7 +84,8 @@ export const FR_RULES = {
     },
 
     // "Prêt à taux zéro" for an existing home with renovation work, in zones B2 and C.
-    // The budget for 2027, adopted on 18 December 2026, widens it from 1 April 2027. It was not yet law on the day of our check.
+    // Law 2026-1330, articles 17 to 20: from 1 January 2027 also for owners with a child under 3, and in any zone overseas.
+    // For offers from 1 April 2027, in any zone when every borrower is under 35.
     zeroRateLoan: {
         source: 'https://www.service-public.gouv.fr/particuliers/vosdroits/F10871',
         works: 0.25,
@@ -138,7 +139,7 @@ export const FR_RULES = {
 
 // Nobody fixes these amounts. Visitors can change them.
 export const ESTIMATES = {
-    checkedOn: '2026-12-29',
+    checkedOn: '2027-01-01',
     // The fees for formalities (before VAT) and the expenses that the ANIL, the public housing advice agency, counts.
     notaryExtras: { source: 'https://www.anil.org/outils/outils-de-calcul/frais-dacquisition-dits-frais-de-notaire/', formalities: 850, withMortgage: 300, expenses: 400 },
     // Average for a loan of 150,000 in 2026: 1,488. Banks ask 500 to 2,100.

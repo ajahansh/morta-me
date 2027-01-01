@@ -1,13 +1,24 @@
 [
     {
         "date": "2027-04-01",
-        "url": "https://www.mysweetimmo.com/2026/12/19/ptz-ancien-moins-35-ans-avril-2027/",
-        "source": "MySweetImmo",
+        "url": "https://www.budget.gouv.fr/documentation/file-download/34655",
+        "source": "Loi n° 2026-1330, art. 20",
         "title": {
-            "en": "Planned, not yet law: buyers under 35 can get an interest-free loan (PTZ) in large cities too, for an existing home with renovation work",
-            "nl": "Gepland, nog geen wet: kopers onder de 35 kunnen ook in grote steden een renteloze lening (PTZ) krijgen voor een bestaande woning met verbouwing",
-            "fr": "Prévu, pas encore en vigueur : le PTZ dans l’ancien avec travaux s’ouvre aux moins de 35 ans, aussi dans les grandes villes",
-            "de": "Geplant, noch kein Gesetz: Käufer unter 35 erhalten den zinslosen Kredit (PTZ) auch in großen Städten, für bestehende Wohnungen mit Renovierung"
+            "en": "Buyers under 35 can get an interest-free loan (PTZ) in every zone, for an existing home with renovation work",
+            "nl": "Kopers onder de 35 kunnen in elke zone een renteloze lening (PTZ) krijgen voor een bestaande woning met verbouwing",
+            "fr": "Le PTZ dans l’ancien avec travaux s’ouvre à toutes les zones pour les moins de 35 ans",
+            "de": "Käufer unter 35 können in jeder Zone einen zinslosen Kredit (PTZ) für eine bestehende Wohnung mit Renovierung bekommen"
+        }
+    },
+    {
+        "date": "2027-01-01",
+        "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F10871",
+        "source": "Service-Public",
+        "title": {
+            "en": "The interest-free loan (PTZ) opens to owners who expect a child or have a child under 3",
+            "nl": "De renteloze lening (PTZ) is er nu ook voor eigenaars die een kind verwachten of een kind onder de 3 hebben",
+            "fr": "Le PTZ s’ouvre aux propriétaires qui attendent un enfant ou ont un enfant de moins de 3 ans",
+            "de": "Den zinslosen Kredit (PTZ) gibt es nun auch für Eigentümer, die ein Kind erwarten oder ein Kind unter 3 haben"
         }
     },
     {
