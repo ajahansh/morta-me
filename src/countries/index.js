@@ -4,6 +4,7 @@
 // pages         Addresses, titles and descriptions. Leave it out while there is nothing to preview.
 // load          The rules, texts, guides and news, fetched only by the pages of that country.
 import be from './be/pages.js'
+import de from './de/pages.js'
 import fr from './fr/pages.js'
 import lu from './lu/pages.js'
 import nl from './nl/pages.js'
@@ -45,9 +46,11 @@ export const countries = [
     },
     {
         id: 'de',
-        live: false,
+        live: true,
         names: { nl: 'Duitsland', fr: 'Allemagne', en: 'Germany', de: 'Deutschland' },
         flag: 'linear-gradient(#111 33.3%, #d00 33.3% 66.6%, #ffce00 66.6%)',
+        pages: de,
+        load: () => import('./de/index.js'),
     },
 ]
 

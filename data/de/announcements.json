@@ -1,0 +1,35 @@
+[
+    {
+        "date": "2027-01-01",
+        "url": "https://www.recht.bund.de/bgbl/1/2026/408/regelungstext.pdf?__blob=publicationFile&v=1",
+        "source": "Bundesgesetzblatt",
+        "title": {
+            "en": "Energy-saving work on a home you live in: the tax reduction falls from 20% to 15% of the cost, at most €30,000",
+            "nl": "Energiebesparende werken aan je eigen woning: de belastingkorting daalt van 20% naar 15% van de kosten, hoogstens € 30.000",
+            "fr": "Travaux d’économie d’énergie dans votre logement : la réduction d’impôt passe de 20 % à 15 % du coût, au plus 30 000 €",
+            "de": "Energetische Sanierung des selbst bewohnten Eigenheims: Der Steuerbonus sinkt von 20 % auf 15 % der Kosten, höchstens 30.000 €"
+        }
+    },
+    {
+        "date": "2026-12-23",
+        "url": "https://www.recht.bund.de/bgbl/1/2026/408/regelungstext.pdf?__blob=publicationFile&v=1",
+        "source": "Bundesgesetzblatt",
+        "title": {
+            "en": "No tax on the profit when a couple sells the home they lived in because of a divorce",
+            "nl": "Geen belasting op de winst als een paar de eigen woning verkoopt door een scheiding",
+            "fr": "Pas d’impôt sur la plus-value quand un couple vend son logement à cause d’un divorce",
+            "de": "Keine Spekulationssteuer, wenn ein Paar das selbst bewohnte Eigenheim wegen einer Scheidung verkauft"
+        }
+    },
+    {
+        "date": "2026-08-03",
+        "url": "https://www.bmwsb.bund.de/SharedDocs/pressemitteilungen/DE/2026/07/Verbesserte-F%C3%B6rderbedingungen-f%C3%BCr-Jung-kauft-Alt.html",
+        "source": "BMWSB",
+        "title": {
+            "en": "Families can borrow more from KfW for an older home: up to €180,000, and single renovation measures are enough",
+            "nl": "Gezinnen kunnen bij KfW meer lenen voor een oudere woning: tot € 180.000, en losse maatregelen volstaan",
+            "fr": "Les familles peuvent emprunter plus à la KfW pour un logement ancien : jusqu’à 180 000 €, et des travaux isolés suffisent",
+            "de": "Familien erhalten bei der KfW mehr Kredit für ältere Häuser: bis zu 180.000 €, und einzelne Maßnahmen genügen"
+        }
+    }
+]

@@ -1,6 +1,6 @@
 // Pure helpers for the weekly check. No network and no file access, so they are easy to test.
 
-const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', euro: '€', rsquo: '’', lsquo: '‘', eacute: 'é', egrave: 'è' }
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', euro: '€', rsquo: '’', lsquo: '‘', eacute: 'é', egrave: 'è', shy: '', zwj: '', zwnj: '' }
 
 export const decode = (s) => s
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
@@ -53,7 +53,7 @@ export function parseNotary(html, base) {
 const TOPICS = {
     en: /mortgage|home loan|hous(e|ing)\b|real estate|property (price|market|tax)|registration dut|interest rate|monetary policy|home ?buy/i,
     nl: /hypothe|woonkredi|woonlening|registratie(recht|belasting)|verkooprecht|woning|vastgoed|\bhuis\b|huizen|notariskosten|notarisfactuur|rentetarie|hypotheekrente|monetair|compromis|\bkop(en|er|ers)\b/i,
-    de: /hypothe|immobili|baufinanz|bauzins|wohnkredit|wohnungs?(kauf|bau|markt|preis)|haus(kauf|preis)|registrierungsgebühr|grunderwerbsteuer|notarkosten|leitzins|geldpolitik/i,
+    de: /hypothe|immobili|baufinanz|bauzins|wohnkredit|wohnungs?(kauf|bau|markt|preis)|haus(kauf|preis)|registrierungsgebühr|grunderwerbsteuer|notarkosten|leitzins|geldpolitik|wohneigentum|eigenheim|baugenehmigung|baukredit|jung kauft alt|vorfälligkeit|maklerprovision/i,
     fr: /hypoth|crédits? (logement|immobilier)|prêts? (logement|immobilier)|droits? d[’']enregistrement|immobili|\blogements?\b|habitation|\bmaisons?\b|frais de notaire|taux d[’']intérêt|politique monétaire|compromis de vente|\bachet(er|eurs?)\b/i,
 }
 
@@ -80,8 +80,8 @@ export function pageFacts(html) {
         .replace(/<\/(p|li|h\d|td|th|tr|div|section|dt|dd)>|<br\s*\/?>/g, '\n')
         .replace(/<[^>]+>/g, ' '))
     const lines = text.split(/\n|(?<=[.!?])\s+(?=\p{Lu})/u).map((l) => l.replace(/\s+/g, ' ').replace(/ (?=[.,)])/g, '').trim())
-    const hasNumber = (l) => /\d|\b(een|één|twee|drie|vier|vijf|zes|un|deux|trois|quatre|cinq|six|douze|twaalf)\b/i.test(l)
-    return [...new Set(lines.filter((l) => hasNumber(l) && /%|€|\beuros?\b|maand|\bmois\b|\bjaar\b|\bans?\b/i.test(l)))].sort()
+    const hasNumber = (l) => /\d|\b(een|één|twee|drie|vier|vijf|zes|un|deux|trois|quatre|cinq|six|douze|twaalf|zwei|drei|fünf|zehn)\b/i.test(l)
+    return [...new Set(lines.filter((l) => hasNumber(l) && /%|€|\beuros?\b|maand|\bmois\b|\bjaar\b|\bans?\b|prozent|\bjahr|\bmonat/i.test(l)))].sort()
 }
 
 /** One line per version of the article that is in force today or starts later. */
