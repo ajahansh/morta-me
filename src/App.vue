@@ -44,6 +44,7 @@ const rentSaved = ref(0)
 
 const num = (v) => Number(v) || 0
 const maxLoanShare = country.maxLoanShare ?? 1
+const maxYears = country.maxYears ?? 30
 // In some countries the choice only changes the monthly rate, not how the payment is rounded.
 const paymentRounding = computed(() => country.roundsPayment === false ? 'exact' : rounding.value)
 
@@ -51,6 +52,7 @@ const paymentRounding = computed(() => country.roundsPayment === false ? 'exact'
 const costs = country.useCosts(computed(() => num(propertyPrice.value)), computed(() => num(loanAmount.value)), {
   rate: computed(() => num(annualRate.value)),
   years: durationYears,
+  adminFee: computed(() => num(adminFees.value)),
 })
 
 // The loan keeps its share of the price when the price changes.
@@ -97,6 +99,8 @@ const breakEvenAt = (years) => breakEven({
   years,
   rentSaved: num(rentSaved.value),
   taxRelief: reliefUntil(years),
+  insurance: num(costs.insurance),
+  beforeTax: costs.priceBeforeTax && ((needed) => costs.priceBeforeTax(needed, years, num(sellingCosts.value))),
 })
 const sale = computed(() => breakEvenAt(saleYear.value))
 const saleRows = computed(() => [1, 2, 3, 5, 10, 15, 20, 25, 30].filter(y => y <= durationYears.value).map(breakEvenAt))
@@ -181,10 +185,10 @@ watch(
                         <label for="duration">{{ t.duration }}</label>
                         <span class="text-sm font-black text-indigo-600">{{ t.years(durationYears) }}</span>
                       </div>
-                      <input id="duration" type="range" v-model.number="durationYears" min="5" max="30" step="1" class="range-slider mt-2">
+                      <input id="duration" type="range" v-model.number="durationYears" min="5" :max="maxYears" step="1" class="range-slider mt-2">
                       <div class="flex justify-between mt-1 text-[8px] font-black text-slate-400 uppercase tracking-tighter">
                         <span>{{ t.yearsShort(5) }}</span>
-                        <span>{{ t.yearsShort(30) }}</span>
+                        <span>{{ t.yearsShort(maxYears) }}</span>
                       </div>
                     </div>
 
@@ -249,6 +253,7 @@ watch(
               <p class="summary-footer-dark">
                 {{ t.fixedRate(percent(num(annualRate) / 100, lang), totalMonths) }}
               </p>
+              <p v-if="costs.insurance > 0" class="mt-3 text-sm font-bold text-indigo-600">{{ t.withInsurance(formatDec(monthlyPayment + costs.insurance), formatDec(costs.insurance)) }}</p>
               <p v-if="taxRelief" class="mt-3 text-sm font-bold text-indigo-600">{{ t.netMonthly(format(netFirstYear)) }}</p>
               <p v-if="linear" class="hint mt-2">{{ t.lastPayment(formatDec(table.at(-1)?.payment ?? 0)) }}</p>
             </div>
@@ -305,10 +310,10 @@ watch(
             </div>
 
             <div class="overflow-x-auto">
-              <table class="w-full text-sm text-right" style="font-variant-numeric: tabular-nums">
+              <table class="w-full text-xs sm:text-sm text-right" style="font-variant-numeric: tabular-nums">
                 <caption class="label-bold text-left mb-4">{{ t.tableTitle }}</caption>
-                <thead class="text-[10px] uppercase text-slate-500">
-                  <tr><th v-for="(name, i) in t.tableHead" :key="name" scope="col" class="py-2 pl-3" :class="{ 'text-left !pl-0': i === 0 }">{{ name }}</th></tr>
+                <thead class="text-[9px] sm:text-[10px] uppercase text-slate-500">
+                  <tr><th v-for="(name, i) in t.tableHead" :key="name" scope="col" class="py-2 pl-2 sm:pl-3" :class="{ 'text-left !pl-0': i === 0 }">{{ name }}</th></tr>
                 </thead>
                 <tbody>
                   <tr v-for="row in saleRows" :key="row.years" class="border-t border-slate-100">

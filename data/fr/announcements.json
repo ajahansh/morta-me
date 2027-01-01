@@ -1,0 +1,35 @@
+[
+    {
+        "date": "2027-04-01",
+        "url": "https://www.budget.gouv.fr/documentation/file-download/34655",
+        "source": "Loi n° 2026-1330, art. 20",
+        "title": {
+            "en": "Buyers under 35 can get an interest-free loan (PTZ) in every zone, for an existing home with renovation work",
+            "nl": "Kopers onder de 35 kunnen in elke zone een renteloze lening (PTZ) krijgen voor een bestaande woning met verbouwing",
+            "fr": "Le PTZ dans l’ancien avec travaux s’ouvre à toutes les zones pour les moins de 35 ans",
+            "de": "Käufer unter 35 können in jeder Zone einen zinslosen Kredit (PTZ) für eine bestehende Wohnung mit Renovierung bekommen"
+        }
+    },
+    {
+        "date": "2027-01-01",
+        "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F10871",
+        "source": "Service-Public",
+        "title": {
+            "en": "The interest-free loan (PTZ) opens to owners who expect a child or have a child under 3",
+            "nl": "De renteloze lening (PTZ) is er nu ook voor eigenaars die een kind verwachten of een kind onder de 3 hebben",
+            "fr": "Le PTZ s’ouvre aux propriétaires qui attendent un enfant ou ont un enfant de moins de 3 ans",
+            "de": "Den zinslosen Kredit (PTZ) gibt es nun auch für Eigentümer, die ein Kind erwarten oder ein Kind unter 3 haben"
+        }
+    },
+    {
+        "date": "2027-01-01",
+        "url": "https://www.banque-france.fr/fr/a-votre-service/particuliers/connaitre-pratiques-bancaires-assurance/credit/taux-usure",
+        "source": "Banque de France",
+        "title": {
+            "en": "The legal maximum rate for a fixed loan of 20 years or more rises from 5.40% to 5.53%",
+            "nl": "De wettelijke maximumrente voor een vaste lening van 20 jaar of meer stijgt van 5,40% naar 5,53%",
+            "fr": "Le taux d’usure des prêts à taux fixe de 20 ans et plus passe de 5,40 % à 5,53 %",
+            "de": "Der gesetzliche Höchstzins für feste Kredite ab 20 Jahren steigt von 5,40 % auf 5,53 %"
+        }
+    }
+]
