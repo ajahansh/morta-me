@@ -21,7 +21,7 @@ const t = guideTexts[lang]
       <main class="space-y-10">
         <article class="bg-white rounded-3xl shadow-xl border border-slate-100 p-6 md:p-10 space-y-10">
           <div>
-            <h1 class="text-3xl font-bold mb-4">{{ guide.heading }}</h1>
+            <h1 class="text-2xl sm:text-3xl font-bold break-words hyphens-auto mb-4">{{ guide.heading }}</h1>
             <p class="text-lg leading-relaxed text-slate-700">{{ guide.intro }}</p>
           </div>
 
